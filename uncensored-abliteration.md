@@ -1,3 +1,5 @@
+> **Note (2026-12-10):** this top-level copy is kept so old links keep working. The current ranking is always in [latest/uncensored-abliteration.md](latest/uncensored-abliteration.md); dated history is in [snapshots/](snapshots/); the growing pool is [data/pool.csv](data/pool.csv).
+
 # Category 2: Uncensored / abliteration / weights engineering
 
 Verified Dec 10, 2026. Counts: 38 VERIFIED, 12 UNVERIFIED.
