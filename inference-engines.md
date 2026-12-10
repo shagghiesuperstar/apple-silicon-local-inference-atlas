@@ -1,3 +1,5 @@
+> **Note (2026-12-10):** this top-level copy is kept so old links keep working. The current ranking is always in [latest/inference-engines.md](latest/inference-engines.md); dated history is in [snapshots/](snapshots/); the growing pool is [data/pool.csv](data/pool.csv).
+
 # Category 1: Inference engines, kernels and servers for Apple Silicon
 
 Verified Dec 10, 2026. Counts: 18 VERIFIED, 3 UNVERIFIED.
