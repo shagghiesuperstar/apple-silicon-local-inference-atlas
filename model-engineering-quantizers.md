@@ -1,3 +1,5 @@
+> **Note (2026-12-10):** this top-level copy is kept so old links keep working. The current ranking is always in [latest/model-engineering-quantizers.md](latest/model-engineering-quantizers.md); dated history is in [snapshots/](snapshots/); the growing pool is [data/pool.csv](data/pool.csv).
+
 # Category 3: Model makers, quantizers and the MLX community
 
 Verified Dec 10, 2026. Counts: 39 VERIFIED, 11 UNVERIFIED.
