@@ -4,7 +4,7 @@ A verified map of the engines, quantizers, model makers and uncensored/abliterat
 
 **Golden rule:** never guess. Every row cites what was checked. Anything not confirmed is marked UNVERIFIED; handles/orgs/repos that do not exist are listed as dropped.
 
-Totals: 121 rows, 95 VERIFIED, 26 UNVERIFIED.
+Totals (2026-12-10 rev 2): 150 rows, 113 VERIFIED, 37 UNVERIFIED. Pool: 162 candidates.
 
 | File | Contents |
 |---|---|
