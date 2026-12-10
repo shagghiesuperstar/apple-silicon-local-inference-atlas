@@ -1,0 +1,336 @@
+---
+name: local-inference-engines-and-settings
+description: >-
+  Use when choosing, installing, detecting or configuring an inference engine on
+  an Apple Silicon Mac (MLX/mlx-lm, mlx-vlm, llama.cpp, Ollama, vLLM-metal,
+  SGLang, oMLX, DwarfStar, EXO, speed-head lane, mlx-serve, LM Studio and
+  others), matching a discovery hit to an engine, answering which engine fits a
+  priority, writing or reviewing an engine's settings files (especially oMLX
+  settings.json and per-model JSON: memory guard tier, scheduler, SSD and hot
+  cache, sampling, thinking, KV compression, MTP/DFlash, TTL, pinning), setting
+  KV cache quantization per engine or debugging gibberish/loops tied to KV
+  precision, or mapping a setting name across oMLX, mlx-lm, llama.cpp, Ollama
+  and LM Studio.
+---
+
+## Part: local-inference-engines-and-settings
+
+GOLDEN RULE: never guess. Every claim about a model, file, format, engine support, flag, default, setting, or speed must be KNOWN from deterministic evidence: the repo's actual files (index, config, card) at a pinned revision, the engine's source or release notes at a pinned version, or a measured run on the user's Mac, and the answer cites that evidence. Anything not yet checked is labeled UNVERIFIED with the exact command that would verify it. Never present an estimate or a speed prediction as a fact.
+
+**Load `local-inference-secret-hygiene` first and obey it.** Never print a secret; never run: `ps e`/`eww`/`-E`, `pgrep -fl`/`-a`/`-lf`, `env`, `printenv`, `export -p`, `set`, `typeset`, `declare -p`, `compgen -e`, `launchctl getenv` (non-allowlisted) / `print` / `dumpstate` / `procinfo`, `cat`/`head`/`less`/`rg`/`grep` on `.env`, `auth.json`, `credentials`, `.npmrc`, `.netrc`, `hosts.yml`, `~/.aws/*`, `~/.ssh/id_*`, `~/.docker/config.json`, `security find-*-password -w`, `dump-keychain`, `gh auth token`, `git credential fill`, `git config --list`, `plutil -p`, `defaults read`, `docker inspect`, verbose `curl` with auth, `set -x`, `history`, `lsof -p`, `sysctl -a`. Find processes by port or `pgrep -x`/`ps -o pid,rss,comm`. Source the guard at the top of every batch. Config reads delete secret fields first. Cloud API keys are never touched.
+
+# Engines on Apple Silicon: lanes, installs, detection, per-engine files
+
+### Step 0: freshness check (before configuring ANY engine)
+
+**Freshness rule:** engines update faster than models. Before configuring any engine, the first step is always the same: look up the engine's latest release tag and changelog, its README and docs, and its config schema or settings source, both at the version installed on the Mac and at the latest version. Never assume this skill text is fresh: treat the skills as a map of where to look and the live source as the truth. If the live source disagrees with the skill, follow the source and tell the user what changed (file, key or default, old vs new).
+
+How (read-only, each command inside `guard`):
+1. Installed version: the engine's own version command (`omlx --version`, `mlx_lm.server --help` header, `llama-server --version`, `ollama -v`, `lms version`, `mlx-serve --version`; for apps, the app's About box or `brew list --versions <formula>` / `brew list --cask --versions <cask>`).
+2. Latest version: `curl -s https://api.github.com/repos/<owner>/<repo>/releases?per_page=5` (note `prerelease` and "release candidate" in the body; a release candidate is not the stable release).
+3. Changelog/release notes between installed and latest; README and docs at the installed tag and at the latest tag (`https://raw.githubusercontent.com/<owner>/<repo>/<tag>/README.md`).
+4. Config schema or settings source at both tags (for oMLX `omlx/settings.py` and `omlx/model_settings.py`). Diff the key lists; any added, removed or renamed key is reported before writing.
+
+### Config file map (engine-wide vs per-model)
+
+**Verified 2026-12-10** against source at these tags: oMLX v0.8.5 (latest stable; v0.8.6rc1 of Dec 7 is a release candidate), mlx-lm v0.32.2, mlx-vlm v0.8.4, llama.cpp b13146, Ollama v0.40.21 (v0.40.22-rc1 exists), LM Studio docs repo 8c7159b (Oct 20) + lms CLI f2451dc (Dec 3) + lmstudio-js 27b3c19 (Dec 10), exo v1.0.71 (main a60b956, Nov 6), mlx-serve v26.12.2, vllm-metal v0.34.0, SGLang v1.0.0, DwarfStar `antirez/ds4` 68112aa (no tags), Splash 1.8.0, MTPLX `youssofal/MTPLX` v2.13.3, uzu 0.7.13. **Re-check every time (step 0).** Citations are `path:line @tag`.
+
+Two levels everywhere: **engine-wide** = one file/env/flags for the whole server; **per-model** = settings that follow one model. Where an engine has no file at a level, the map says so and names what plays that role (flags, launch script, model-folder file).
+
+**Read-only path discovery (all engines):** existence `ls -ld <path>`; JSON keys only `jq 'paths(scalars) | map(tostring) | join(".")' file`; JSON values with secret fields deleted `jq 'del(.. | .api_key?, .secret_key?, .apiKey?, .token?, .password?, .auth?, .env?, .headers?, .Authorization?)' file | redact`; TOML/INI/Modelfile names only `rg -o '^\s*[A-Za-z_][A-Za-z0-9_.-]*\s*=' file | sed -E 's/\s*=.*//'`; env override set? `[ -n "$NAME" ] && echo "NAME set"` (never print the value unless it is a known path such as `OMLX_BASE_PATH`, `HF_HOME`, `OLLAMA_MODELS`, `LLAMA_CACHE`). The LM Studio home pointer `~/.lmstudio-home-pointer` is read with `[ -f ... ] && cat`: reading is fine, but running `lms` itself creates the pointer file if missing (lmstudio-js `packages/lms-common-server/src/findLMStudioHome.ts`), so do not run `lms` just to find the path.
+
+#### oMLX (the reference case: two files)
+
+| Level | File | Default path | Path overrides |
+|---|---|---|---|
+| Engine-wide | `settings.json` (JSON, `"version": "1.0"`) | `~/.omlx/settings.json` | base path priority: `--base-path` (CLI) > `OMLX_BASE_PATH` > the macOS app's bootstrap file `~/Library/Application Support/oMLX/base-path` > `~/.omlx` (omlx/settings.py:57-75, 1191-1195; omlx/cli.py:1406 @v0.8.5). Both files live under the same base path |
+| Per-model | `model_settings.json` (JSON, `"version": 3`, one top-level `"models"` object keyed by model id) | `~/.omlx/model_settings.json` | same base path (omlx/model_settings.py:35, 804, 1019 @v0.8.5) |
+
+Related files in the same base path, not settings: `model_profiles.json`, `global_templates.json` (omlx/model_settings.py:805-806 @v0.8.5). Model id = `<owner>/<repo>` folder under a model dir (omlx/model_discovery.py:2032-2039 @v0.8.5). Both files are written atomically by oMLX (temp `<name>.<pid>.tmp`, fsync, replace); `settings.json` is written mode 0o600 (omlx/settings.py:1673-1690; omlx/model_settings.py:1027-1045 @v0.8.5). `settings.json` can hold `auth.api_key`: read it only with the secret fields deleted.
+
+**Engine-wide schema** (top-level sections; omlx/settings.py:1141-1170 @v0.8.5): `server` (host `127.0.0.1`, port 8000, log_level, cors_origins, server_aliases), `model` (model_dirs `[]` = `<base>/models`, model_fallback), `memory` (prefill_memory_guard, **memory_guard_tier** `balanced` [`off|safe|balanced|aggressive|custom`], memory_guard_custom_ceiling_gb, soft_threshold 0.85, hard_threshold 0.95, prefill_safe_zone_ratio 0.80, prefill_min_chunk_tokens 32), `scheduler` (max_concurrent_requests 8, embedding_batch_size 32, chunked_prefill false, prefill_priority `context`, concurrent_priority), `cache` (enabled true, hot_cache_only, ssd_cache_dir null = `<base>/cache`, ssd_cache_max_size `auto`, hot_cache_max_size `0`, hot_cache_write_through, ane_compile_cache, initial_cache_blocks 256), `auth`, `mcp`, `huggingface`, `modelscope`, `network`, `sampling` (max_context_window 32768 fallback, max_context_window_policy null, max_tokens 32768, temperature 1.0, top_p 0.95, top_k 0, repetition_penalty 1.0), `logging`, `claude_code`, `integrations`, `ui`, `usage`, `idle_timeout` (idle_timeout_seconds null).
+
+**Per-model schema** (omlx/model_settings.py:479-720 @v0.8.5): `max_context_window`, `max_tokens`, `temperature`, `top_p`, `top_k`, `repetition_penalty`, `min_p`, `presence_penalty`, `force_sampling`, `max_tool_result_tokens`, `chat_template_kwargs`, `forced_ct_kwargs`, **`ttl_seconds`**, `model_type_override`, `model_alias`, `index_cache_freq`, **`enable_thinking`**, `qwen4_ple_ssd_offload`, `deepseek_v41_engram_ssd_offload`, `activation_fp16_enabled`, `preserve_thinking`, `thinking_budget_enabled`, `thinking_budget_tokens`, `reasoning_parser` (xgrammar builtin name, e.g. `qwen`), `turboquant_kv_enabled`, `turboquant_kv_scheme` (`turboquant|affine4|affine8`), `turboquant_kv_bits` (2..8), `turboquant_skip_last`, `qwen35_ane_prefill_*`, `a8_prefill_enabled`, `moe_expert_offload_*`, `specprefill_*`, `dflash_*`, `mtp_enabled`, `mtp_adaptive_max_depth`, `mtp_fixed_depth`, `vlm_mtp_*`, `lora_adapter`, **`is_pinned`**, `is_default`, `is_hidden`, `is_favorite`, `external_engine`, `trust_remote_code`, `display_name`, `active_profile_name`.
+
+**Memory guard is engine-wide only.** `memory.memory_guard_tier` is not a per-model key: `rg -c memory_guard omlx/model_settings.py` returns 0 at v0.8.5 and at v0.8.6rc1. Say so when a user asks for a "per-model memory guard"; the per-model levers that trade memory are `max_context_window`, `turboquant_kv_*` and the offload keys.
+
+**Precedence**
+- Engine-wide values: CLI > env (`OMLX_*`) > `settings.json` > defaults ("priority hierarchy: CLI > env > file > defaults", omlx/settings.py:1180-1212 @v0.8.5; README.md:405 "CLI flags take precedence"). A flag left on the launch command silently overrides a file edit.
+- Sampling (temperature, top_p, top_k): API request > per-model `model_settings.json` > OCR defaults > engine-wide `sampling`. If `force_sampling` is true (global runtime or per-model), the request is ignored and per-model > OCR > engine-wide applies. `repetition_penalty`: request > per-model > OCR > engine-wide (1.0). `min_p`, `presence_penalty`: request > per-model > 0.0. `max_tokens`: always request > per-model > OCR > engine-wide (omlx/server.py:1964-2075 @v0.8.5).
+- Context: 1 per-model `max_context_window` (not capped by policy), 2 model-native context optionally clamped by engine-wide `sampling.max_context_window_policy`, 3 engine-wide fallback `sampling.max_context_window` (32768) (omlx/server.py `_configured_max_context_window` @v0.8.5).
+- TTL: per-model `ttl_seconds`, else engine-wide `idle_timeout.idle_timeout_seconds`; pinned models are never unloaded by TTL (omlx/engine_pool.py:5128-5140 @v0.8.5).
+
+**Restart or reload**
+- Engine-wide via admin API `POST /admin/api/global-settings`: applied at runtime (`runtime_applied` includes `memory_guard_tier`, `prefill_memory_guard`, `chunked_prefill`, `prefill_priority`, `cache`, `sampling`, `model_dirs`, ...); "network binding and MCP config path changes require a server restart" (omlx/admin/routes.py:5359, handler docstring @v0.8.5). Editing `settings.json` by hand needs the server stopped, then `omlx restart` (library "Writing and applying" step 2). A CLI flag change needs a restart with the new flags.
+- Per-model via `PUT /admin/api/models/{model_id}/settings` (omlx/admin/routes.py:1778, 3117 @v0.8.5): sampling, thinking, TTL and pin apply live. Load-time settings auto-unload the loaded model (and re-load it if pinned): the engine runtime signature (`trust_remote_code`, `external_engine`, `index_cache_freq`, `mtp_*`, PLE/engram offload, `turboquant_kv_*`, `a8_prefill`, ANE prefill, `max_context_window`, `moe_expert_offload_*`, `activation_fp16_enabled`, `lora_adapter`), plus `model_type_override`, a removed SpecPrefill draft and `dflash_*` (omlx/admin/routes.py:3830-3890; omlx/engine_pool.py `_engine_runtime_signature` @v0.8.5). The response reports `requires_reload`, `auto_unloaded`, `auto_reloaded`, `reload_deferred` (busy engines unload after draining).
+
+**Worked example: `mlx-community/Qwen3.6-27B-8bit` on a 128 GB M5 Max** (model repo @ `c5a593c1475a746e43a543b0a02bd2b357e5745f`; base card `Qwen/Qwen3.6-27B` @ `1cda14dd71a3f47115850eb790f416f165da1cb5`).
+
+Derived values:
+- Weights: safetensors total 29,500,938,720 bytes = 27.48 GiB (index `metadata.total_size`); resident = W x 1.05 = 28.85 GiB (R18).
+- Memory budget, balanced tier, 128 GiB RAM, assuming the Metal cap is not lower than 120 GiB (read it: `mx.device_info()["max_recommended_working_set_size"]`): reserve 8 GiB, usable 109.90 GiB, free_for_kv 81.05 GiB.
+- KV: `layer_types` = 16 full-attention + 48 linear-attention of 64; kv_heads 4 x head_dim 256 -> 16 x 4 x 256 x 2 x 2 = 64 KiB/token fp16; at 262,144 tokens = 16.00 GiB. 16 GiB of 81 GiB free leaves far more than 20% slack, so KV compression stays **off** (R7). Gibberish/loop rule: raise KV precision, never 4-bit.
+- Context: native 262,144 (`max_position_embeddings`); base card: "at least 128K tokens to preserve thinking capabilities" -> `max_context_window` 262144 (R4).
+- Sampling: base card, thinking mode for general tasks: temperature 1.0, top_p 0.95, top_k 20, min_p 0.0, presence_penalty 0.0, repetition_penalty 1.0 (base README lines 636-638; the MLX repo's own card has no sampling; its `generation_config.json` agrees: 1.0 / 0.95 / 20). The card's precise-coding thinking set is temperature 0.6; the non-thinking set is 0.7 / 0.8 / 20 / presence 1.5. Use the mode the user works in.
+- Thinking: "Qwen3.6 models operate in thinking mode by default" (base README line 643) -> `enable_thinking` true. Output length: card recommends 32,768 for most queries -> `max_tokens` 32768. No numeric thinking budget on the card -> `thinking_budget_enabled` false.
+- MTP: `mtp_num_hidden_layers` 1 in config, but the MLX 8-bit index has 0 MTP tensors (the base repo has 15) -> `mtp_enabled` false (R12 needs the tensors present).
+- Pin/TTL: the main daily model is pinned (R13). TTL is skipped for pinned models; if unpinned, `ttl_seconds` = max(typical gap between uses, 5 x reload time), reload ~ 27.5 GiB / SSD read speed (measure).
+- Concurrency: one user and one agent -> `scheduler.max_concurrent_requests` 2 (R5).
+
+Engine-wide `~/.omlx/settings.json` (only the keys being set; oMLX keeps the rest):
+```json
+{
+  "version": "1.0",
+  "server": {"host": "127.0.0.1", "port": 8000},
+  "memory": {"memory_guard_tier": "balanced", "prefill_memory_guard": true},
+  "scheduler": {"max_concurrent_requests": 2},
+  "cache": {"enabled": true, "ssd_cache_dir": null, "ssd_cache_max_size": "auto", "hot_cache_max_size": "0"}
+}
+```
+`ssd_cache_max_size`: replace `"auto"` with `min(auto, free - max(100 GB, 15% of disk))` once free disk is read (R8/R9).
+
+Per-model `~/.omlx/model_settings.json`:
+```json
+{
+  "version": 3,
+  "models": {
+    "mlx-community/Qwen3.6-27B-8bit": {
+      "max_context_window": 262144,
+      "max_tokens": 32768,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 0.0,
+      "repetition_penalty": 1.0,
+      "force_sampling": false,
+      "enable_thinking": true,
+      "thinking_budget_enabled": false,
+      "reasoning_parser": "qwen",
+      "turboquant_kv_enabled": false,
+      "mtp_enabled": false,
+      "ttl_seconds": null,
+      "is_pinned": true
+    }
+  }
+}
+```
+Header note kept beside the files: inputs RAM 128 GiB, wired limit (read), repo id and revision above. `reasoning_parser` "qwen" is the xgrammar builtin name in the field comment (omlx/model_settings.py:535-536 @v0.8.5); the admin API rejects unknown names.
+
+#### Other engines: engine-wide vs per-model
+
+| Engine | Engine-wide level | Per-model level | Precedence | Restart or reload |
+|---|---|---|---|---|
+| **mlx-lm server** (v0.32.2) | No config file found: CLI flags (`--host --port --model --temp --top-p --top-k --min-p --max-tokens --kv-bits --kv-group-size --quantized-kv-start --prompt-cache-size --prompt-cache-bytes --decode-concurrency --prompt-concurrency --draft-model`). Weights: HF Hub cache (default `~/.cache/huggingface/hub`, `HF_HOME`/`HF_HUB_CACHE`) | No per-model settings file. The model folder's `generation_config.json` is read only for `eos_token_id` (mlx_lm/utils.py:367-376 @v0.32.2). The library's "per-model YAML" is a bot-kept record, not an mlx-lm file | request body > CLI default (server default `--temp` 0.0, mlx_lm/server.py:1312, 1989-1992 @v0.32.2) | flag change = restart the server |
+| **mlx-vlm server** (v0.8.4) | No config file found: CLI flags + env (`MLX_VLM_MODEL_PATHS`, `MLX_VLM_MAX_NUM_SEQS`, `MLX_VLM_ENABLE_THINKING`). APC disk cache `~/.cache/mlx-vlm/apc` (`MLX_VLM_CACHE_HOME`) (mlx_vlm/apc.py:87-91 @v0.8.4) | Checkpoint `generation_config.json`, merged into the model config (mlx_vlm/utils.py:105-119 @v0.8.4) | request > checkpoint defaults > library defaults (`resolve_sampling_defaults`, mlx_vlm/server) | flag/env change = restart |
+| **llama.cpp / llama-server** (b13146) | User config `${XDG_CONFIG_HOME:-~/.config}/llama.cpp/config.ini`, then system `/etc/llama.cpp/config.ini` (common/arg.cpp:743-795 @b13146). Router: `--models-preset` INI `[*]` global section. Cache/downloads `~/Library/Caches/llama.cpp` (`LLAMA_CACHE`) (common/common.cpp:981-999). Slot KV save `--slot-save-path` (off by default) | Router preset INI: one `[model]` section per model; keys are argument names without dashes (tools/server/README.md:2140-2200 @b13146) | config files first (later file wins), then env `LLAMA_ARG_*`, then CLI (common/arg.cpp:795; README:317). Router presets: 1 CLI, 2 model section, 3 `[*]` (README:2187) | config.ini/flags: restart. Preset edit: `GET /models?reload=1` refreshes the list; a running model that was updated is unloaded (README:2287-2289) |
+| **Ollama** (v0.40.21) | Server env vars (`OLLAMA_HOST`, `OLLAMA_MODELS`, `OLLAMA_CONTEXT_LENGTH`, `OLLAMA_KEEP_ALIVE`, `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_KV_CACHE_TYPE`, `OLLAMA_FLASH_ATTENTION`); Mac app: `launchctl setenv`, then restart the app (docs/faq.mdx:102-114). Models `~/.ollama/models` (`OLLAMA_MODELS`) (envconfig/config.go:111-124). App settings DB `~/Library/Application Support/Ollama/db.sqlite` (internal/onboarding/app_state.go:27-31); `~/.ollama/server.json` holds only the cloud toggle (app/store/cloud_config.go:15-22) | Modelfile (`FROM`, `PARAMETER num_ctx temperature top_p top_k min_p repeat_penalty num_predict ...`), stored in the model's manifest/params blob under the models dir; built with `ollama create <name> -f Modelfile` (docs/modelfile.mdx:136-160) | request `options` > Modelfile `PARAMETER` > model generation defaults > server defaults (env or VRAM-tier auto context 4k/32k/256k) (server/routes.go:140-162, 2608-2623); request `keep_alive` > `OLLAMA_KEEP_ALIVE` (faq:343) | env change: restart app/server. Modelfile change: `ollama create` again; loaded runner reloads on next use |
+| **LM Studio** (closed-source app; docs + open-source lms CLI) | Home: `~/.lmstudio-home-pointer` content, else `~/.cache/lm-studio` if it exists, else `~/.lmstudio` (lmstudio-js findLMStudioHome.ts). App settings `<home>/settings.json` (has `downloadsFolder` = models folder) (lms src/subcommands/importCmd.ts:344-385). Server settings (port, auth, JIT, auto-evict) in the Developer tab; last server status `<home>/.internal/http-server-config.json` (lms src/localAPIServer.ts:170-176) | Per-model defaults: My Models > gear icon, used whenever the model loads incl. `lms load` (docs 0_app/5_advanced/per-model.mdx). **File path UNVERIFIED**: `ls -la ~/.lmstudio ~/.lmstudio/.internal` and compare before/after saving a per-model default. Presets: `~/.lmstudio/config-presets` (docs 0_app/3_presets/index.md:43-50) | per-request `ttl` > app default idle TTL (60 min for JIT) (docs ttl-and-auto-evict.md:11-25); load-time per-model defaults apply on load | load settings: reload the model; server settings: restart the server |
+| **exo** (v1.0.71) | `~/.exo/config.toml` (`EXO_CONFIG_FILE`, under `EXO_CONFIG_HOME`; on macOS `~/.exo` unless `EXO_HOME`) is read at startup, but `NodeConfig` has no fields and applying it is a no-op (constants.py:75; info_gatherer.py:294-309; apply.py:300 @v1.0.71): effectively no settings file; use CLI (`--api-port` 52415) and env (`EXO_MODELS_DIRS`, `EXO_MODELS_READ_ONLY_DIRS`, `EXO_DEFAULT_MODELS_DIR`, `EXO_OFFLINE`). Models `~/.exo/models/<org>--<name>/` | exo model cards (built-in resources; custom cards `~/.exo/custom_model_cards`) carry `context_length`, `sampling_defaults` (model_cards.py:135-153 @v1.0.71) | n/a | restart exo to re-read config.toml ("reloaded from the file only at startup") |
+| **mlx-serve** (v26.12.2) | `~/.mlx-serve/generation-settings.json`: global generation rules, e.g. `{"temperature": {"value": 0.8}}`; CLI flags. Models `~/.mlx-serve/models` (`--model-dir`). No env override for the settings path besides `HOME` (src/host/registry/model_settings.zig homeFile) | `~/.mlx-serve/model-settings.json`, keyed by the model's absolute path: `alias`, `ctx_size`, `kv_quant` (`off|4|8`), `mtp`, `mtp_acceptance`, `mtp_greedy_tail`, `int8_prefill`, `lm_head_mxfp8`, `config_overrides`, `chat_template_kwargs`, `generation_defaults`, `drafter`, `ane` (docs/reference.md:340, 952 @v26.12.2) | load settings: per-model entry outranks the flag (docs/cli.md:79, 83). Generation rules: model rules replace global ones field by field; a rule fills a field the request omits, `ignore_client` replaces the request value (reference.md:271) | model-settings read at every model load: no restart, unload + load the model (`/v1/unload-model` + `/v1/load-model`); generation rules read per request (mtime-checked) |
+| **vllm-metal** (v0.34.0) | No vllm-metal settings file found: `vllm serve` flags + `VLLM_METAL_*` env (docs/configuration.md @v0.34.0) | none found (checkpoint `generation_config.json` is a model file) | UNVERIFIED for flag vs env: `vllm serve --help` | restart |
+| **SGLang** (v1.0.0) | No settings file found: `SGLANG_USE_MLX=1` + `python -m sglang.launch_server` flags (docs apple_metal.mdx) | none found | UNVERIFIED: `--help` | restart |
+| **DwarfStar (`ds4`)** (68112aa, no tags) | No config file found: flags (`--ctx`). Models `<repo>/gguf` (`DS4_GGUF_DIR`). Sessions `~/.ds4/kvcache`, chat logs `~/.ds4/chatlogs/` (download_model.sh:48; README:147-157) | none (flags per run) | n/a | restart |
+| **Splash** (1.8.0) | No settings file found: flags/env. Data `~/Library/Application Support/Splash` (`SPLASH_DATA_DIR`); HF cache with pins under `refs/splash`; persistent prefix cache `~/Library/Caches/Splash/prefix-cache` (`--cache-dir`); non-persistent SSD cache in `$TMPDIR` (docs/server.md:1425-1434 @1.8.0) | none found | flags/env | restart |
+| **MTPLX** (v2.13.3) | `~/.mtplx/config.toml` (`MTPLX_CONFIG` names another file): `model`, `model_dir`, `model_dirs`, `profile`, `paged_kv_quantization`, `scheduler_mode`, `max_active_requests`, `ssd_session_cache*`, `ram_session_cache*`, `context_window`, `reasoning`, sampling defaults (mtplx/config.py:18, 137; CONFIG_VALUE_KEYS @v2.13.3). Models `~/.mtplx/models`; session bank `~/.mtplx/session-bank` | none found: `model` in config.toml selects one default model | a CLI flag that was passed wins over config.toml (`_apply_runtime_defaults` skips flags in `_cli_flags`, config.py:367-376) | restart |
+| **uzu** (0.7.13) | No user settings file found; storage base `~/.cache/mirai` (storage/path.rs:3-5 @0.7.13). `EngineConfig` is passed by the calling app and holds key fields: never print it | none found | n/a | n/a |
+
+#### Deriving values (engine-wide and per-model)
+
+- **Context:** per-model, R4: `min(CTX_NATIVE, context_cap, client window, pre-YaRN length)`, rounded down to 1024. Engine-wide context is only a fallback (oMLX `sampling.max_context_window`) or a server default (Ollama `OLLAMA_CONTEXT_LENGTH`).
+- **KV type:** R7 per model: 16-bit if it fits with >= 20% slack, else 8-bit, 4-bit only if 8-bit does not fit; on gibberish or loops raise precision. Engine-wide KV defaults (Ollama `OLLAMA_KV_CACHE_TYPE`) apply to every model: prefer per-model settings where they exist.
+- **Sampling:** R10 per model from the card sheet. Engine-wide sampling stays at generic defaults.
+- **Memory guard:** engine-wide (oMLX tier; wired limit). No per-model memory guard in oMLX.
+- **TTL / pin:** per model where supported (oMLX `ttl_seconds`, `is_pinned`; LM Studio TTL; Ollama `keep_alive`), with an engine-wide fallback (oMLX `idle_timeout`, Ollama `OLLAMA_KEEP_ALIVE`).
+- **Concurrency:** engine-wide (oMLX `scheduler.max_concurrent_requests`, llama.cpp `-np`, Ollama `OLLAMA_NUM_PARALLEL`), from R5.
+
+#### How the bot writes a config (one approval per step)
+
+0. **Freshness check** (step 0 above), both files' schemas at installed and latest versions.
+1. **Back up:** `cp -p <file> <file>.$(date +%Y%m%d-%H%M%S).bak` (keep 5).
+2. **Write atomically:** write `<file>.tmp` in the same folder, then `mv <file>.tmp <file>`. Prefer the engine's own API when it has one and the server is running (oMLX `POST /admin/api/global-settings`, `PUT /admin/api/models/{id}/settings`). JSON files are written whole: merge into the existing content so other models' entries and unknown keys survive.
+3. **Validate:** `jq empty <file>` (JSON) / `python3 -c 'import tomllib,sys; tomllib.load(open(sys.argv[1],"rb"))' <file>` (TOML); check key names against the schema at the installed tag; show the user a masked diff.
+4. **Restart or reload:** per the engine row above; ask before restarting a server in use.
+5. **Health check:** `local-inference-health-and-fixes`; confirm the value applied (server log line or status endpoint).
+6. **Roll back on failure:** restore the backup atomically, restart/reload, re-run the health check.
+
+**Pick the engine yourself and say why in one line**; show the menu only if the user asks. Order: an engine already installed and healthy is reused; the model card's required engine wins (`local-inference-model-card-and-download`); otherwise by priority. Never suggest turning off macOS memory compression.
+
+### Choosing a lane
+
+| Need | Engine |
+|---|---|
+| Long coding-agent sessions with big, shifting prompts; several models on one Mac | **oMLX** |
+| Fastest single user, Python/CLI is fine | **MLX / mlx-lm** |
+| Odd model, specific GGUF quant, cross-platform behavior | **llama.cpp** |
+| New user, or an app expects an Ollama endpoint | **Ollama** (LM Studio for no terminal) |
+| Many users at once | vLLM via **vllm-metal**, or a remote vLLM server |
+| Structured generation research | **SGLang** (experimental on Mac) |
+| DeepSeek V4/V4.1 or GLM 5.x on 96 GB+ | **DwarfStar (`ds4`)** |
+| Model too big for one Mac, you own Thunderbolt 5 Macs | **EXO** |
+| One user, one agent, maximum tok/s | **speed-head lane** (oMLX or mlx-lm with the model's own MTP head or a DFlash/DSpark drafter, concurrency 1, greedy or low temperature, KV compression off if memory allows; `uzu` only if the exact model and quant are on its list) |
+| A pack whose card names mlx-serve | **mlx-serve** (its own lane, app, port and version) |
+
+### The lanes in brief (status Oct 2026; verify against current release notes)
+
+- **MLX / mlx-lm:** Apple's framework, Mac-only, usually fastest single stream, first to get new Mac quant formats. Basic server (no tiered cache). `--q-mode affine|mxfp4|nvfp4|mxfp8` in mlx-lm; NVFP4 often loses less quality than plain 4-bit; compare before switching.
+- **llama.cpp:** GGUF, Metal native, every knob exposed, often a little slower than MLX.
+- **Ollama:** easiest; GGUF managed, plus an MLX backend for supported architectures (since 0.19 preview, v0.40); check which backend ran in `ollama ps` or the log before comparing speeds. Conservative defaults.
+- **vLLM:** a GPU-server engine; on a Mac only through the official **vllm-metal** plugin (MLX backend, macOS 15+, newer and less battle-tested; some features missing, e.g. `min_p`). Install via Homebrew, not plain `pip`.
+- **SGLang:** Apple Silicon support is experimental and churning (`SGLANG_USE_MLX=1`, macOS 14+); pin the version, re-test after every update.
+- **oMLX:** MLX server, macOS 15+, menu-bar app plus CLI, Apache-2.0. Tiered KV cache (RAM hot tier plus SSD cold tier that survives restarts, prefix reuse), continuous batching (default 8), multi-model serving (pin, TTL, LRU eviction), OpenAI `/v1` plus Anthropic `/v1/messages` plus Responses, one-click harness launchers, memory guard tiers, MTP and DFlash (mutually exclusive). Vendor TTFT claims are to be measured, not quoted.
+- **DwarfStar (`ds4`):** hand-tuned C engine for a few big models; only its own tested GGUF layouts; needs Xcode command-line tools to build; aggressive quants (Q2 on the biggest), so check quality.
+- **EXO:** clusters Macs. RDMA over Thunderbolt 5 (`jaccl`) needs macOS 26.2+, a TB5 Mac, `rdma_ctl enable` once from Recovery, every device cabled to every other, identical macOS versions. Ring over Ethernet/TCP works but mostly just fits a bigger model. Vendor claims of ~1.8x on 2 and ~3.2x on 4 devices are claims.
+- **Speed-head candidates:** all gains are vendor- or self-reported on different quants, prompts and thermal states, so they are not comparable. Reproduce on this Mac with `local-inference-benchmarks`. Gains depend on workload (code and math accept best), and speculation can fall back in batched paths.
+- **LM Studio:** GUI over llama.cpp and MLX, `lms` CLI; the zero-touch flow prefers a CLI engine so the bot can configure it.
+- **M5-generation chips:** GPU Neural Accelerators mainly speed up prefill (TTFT), not decode.
+
+### Install and run (CLI only; reuse what is installed)
+
+```bash
+pip install mlx-lm            # or: uv tool install mlx-lm
+mlx_lm.server --model mlx-community/<model>-4bit --port 8080
+brew install llama.cpp && llama-server -m ./model-Q4_K_M.gguf -ngl 99 -c 16384 -fa on --port 8080   # llama-bench for prefill+decode
+brew install ollama && ollama run <model>:<tag>
+brew tap jundot/omlx https://github.com/jundot/omlx && brew install jundot/omlx/omlx
+omlx serve --model-dir ~/models --paged-ssd-cache-dir ~/.omlx/cache --max-concurrent-requests 8   # or omlx start|stop|restart; concurrency 1 for the speed-head lane
+brew tap vllm-project/vllm-metal https://github.com/vllm-project/vllm-metal && brew install vllm-project/vllm-metal/vllm-metal && vllm serve mlx-community/<model>-4bit
+SGLANG_USE_MLX=1 python -m sglang.launch_server --model-path mlx-community/<model>-4bit --disable-cuda-graph   # experimental
+git clone https://github.com/antirez/ds4 && cd ds4 && make && ./download_model.sh <target> && ./ds4-server --ctx 32768   # :8000
+git clone https://github.com/exo-explore/exo && cd exo/dashboard && npm install && npm run build && cd .. && uv sync --extra mlx && uv run exo   # :52415
+```
+
+**mlx-serve:** use the official release tarball pinned to a version (this pack family needs v26.8.11 or later), verify its sha256, unpack under `~/.local/opt/<name>-<version>/`, and start it from a small launcher with a flat config file; never autostart. It **binds 0.0.0.0 by default**, so always pass `--host 127.0.0.1` (its `--api-key` does not protect localhost clients). Pass `--ctx-size`, `--reasoning-budget 2048`, the card's sampling flags, `--prefix-cache-mem` large enough for the longest cached prompt, and `--metrics`; MTP is opt-in for such packs (`--mtp`) unless the installed `--help` says otherwise. If the engine's app is quit by AppleScript it shows a confirmation dialog; SIGTERM to the app process stops the app and its server cleanly. Other engines' default ports are in the table below.
+
+### Detection catalog (inference providers; ports are README defaults, the real port is whatever `lsof` shows)
+
+OA = OpenAI-compatible, AN = Anthropic Messages, RS = Responses API. Always probe shapes (`local-inference-harnesses`). Mark anything not confirmed on a Mac as "probably this" and confirm with the user.
+
+| Engine | Detect | Data / config | Port | APIs and notes |
+|---|---|---|---|---|
+| oMLX | `/Applications/oMLX.app`; `~/.omlx/bin/omlx` (off PATH possible); `omlx launch list` | `~/.omlx/` (`settings.json`, per-model JSON, `models/`, `cache/`, `logs/server.log`); inventory = `GET /v1/models` and `GET /api/status` | 8000 | OA+AN+RS; `omlx launch <tool>` wires harnesses |
+| mlx-lm / mlx-vlm | `command -v mlx_lm.server mlx_vlm.server`; `uv tool list` | HF cache `~/.cache/huggingface/hub` | 8080 | OA; Mac-only |
+| llama.cpp | `command -v llama-server`; brew `llama.cpp` | `~/Library/Caches/llama.cpp` or user GGUF folders | 8080 | OA |
+| Ollama | `command -v ollama`; `/Applications/Ollama.app` | `~/.ollama` | 11434 | OA (`/v1`) and native |
+| LM Studio | `/Applications/LM Studio.app`; `~/.lmstudio/bin/lms` | `~/.lmstudio` | 1234 | OA |
+| mlx-serve | `command -v mlx-serve`; MLX-Serve app; brew cask | `~/.mlx-serve/models/<org>/<repo>` | 11234 | OA+AN+Ollama-style |
+| Jan / Osaurus / Atomic Chat | app bundles | app support dirs | 1337 (shared, confirm which listens) | OA; Osaurus also AN (`/anthropic/v1/messages`) |
+| EXO | `command -v exo` or cloned folder | `~/.exo/models` | 52415 | OA, AN, RS, Ollama API |
+| vllm-metal | `command -v vllm` | HF cache | 8000 | OA; experimental |
+| SGLang | pip `sglang` | HF cache | 30000 | experimental |
+| DwarfStar | `ds4-server` in a cloned `antirez/ds4` | its folder and GGUFs | 8000 | only its own GGUFs |
+| Rapid-MLX, vllm-mlx, mlx-omni-server, mlx-openai-server, mlxcel, SwiftLM | brew/pip/`command -v` by name | HF cache or own dir | 8000-8009 / 8000 / 10240 / 8000 / 8080 / 5413 | OA (+AN for the first three, per READMEs) |
+| koboldcpp, LocalAI, text-generation-webui, llamafile, GPT4All, Msty, Docker Model Runner (12434), LiteLLM (4000) | app, binary or `pip` by name | own dirs | 5001 / 8080 / 5000 / 8080 / 4891 / app / 12434 / 4000 | OA; **LiteLLM is a gateway, not an engine**: it lets Responses-only or Anthropic-only clients reach a Chat-Completions-only engine and adds a moving part |
+| Mirai `uzu`, mistral.rs, MLC LLM, candle-vllm, Foundry Local, Shimmy (11435) | by name | n/a | unverified | long tail; vendor-claimed speeds only |
+
+Not applicable on a Mac (recognize and skip): ExLlamaV2/V3, TensorRT-LLM, NVIDIA Dynamo, LMDeploy, LoRAX, KServe, Text Generation Inference, FastFlowLM, Intel llm-scaler, vllm-gfx906, Android-only servers. New engines are added to this catalog only after the bot has seen the project's repo or README.
+
+### Per-engine files the bot manages (flat, readable, backed up)
+
+| Engine | Download weights | Per-model settings | Engine-wide settings |
+|---|---|---|---|
+| Ollama | `ollama pull <model>:<tag>` or a GGUF via `FROM` | a Modelfile per model, built with `ollama create <name>-tuned -f Modelfile` | an env file applied with `launchctl setenv NAME value` for the app (then quit and reopen it), or exported in the same shell as `ollama serve` |
+| mlx-lm | `hf download <repo> --revision <sha>` | per-model YAML (sampling, context, draft model) | serve launch script (host, port, default model) |
+| llama.cpp | `hf download <repo> <file.gguf>` or `llama-server -hf <repo>` | per-model launch preset | shared launch script or launch agent |
+| oMLX | `hf download` into its model folder, or the admin UI/API | per-model JSON | `settings.json` (see `local-inference-engines-and-settings`) |
+| DwarfStar | its own download script | command-line flags per README | launch script |
+| LM Studio | `lms get <model>` | per-model preset | `lms server start`, port, auto-load |
+
+Ollama Modelfile keys: `FROM`, `PARAMETER num_ctx|temperature|top_p|top_k|min_p|repeat_penalty|num_predict`, `SYSTEM`. Ollama server env: `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_CONTEXT_LENGTH`, `OLLAMA_KEEP_ALIVE=30m`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_HOST=127.0.0.1:11434` (0.0.0.0 only to serve a LAN the user named), `OLLAMA_MODELS`. Setting `launchctl getenv` for those non-secret names is allowlisted; never other names.
+
+### Engine settings: oMLX reference and cross-engine names
+
+Never guess a value: each is **read** (card sheet, machine), **computed** (memory formulas and rules R1-R23 in `local-inference-setup-and-sizing`) or a **labeled default**. Classes: **C** critical, **D** derived, **S** safe default (leave alone without a measured reason), **X** situational, **N** not performance (identity, security, integrations). Settings names come from oMLX 0.7.x source; anything unconfirmed is *(unverified)*.
+
+### oMLX engine-wide (`settings.json`)
+
+| Setting | Class | Rule |
+|---|---|---|
+| `iogpu.wired_limit_mb` (system key, not in the file) | C | `RAM_MB - clamp(RAM/8, 8, 16 GiB)` only if weights + KV exceed the default cap; needs `sudo`; re-applied at engine start |
+| `memory.memory_guard_tier` | C | `safe` if heavy apps stay open or "leave memory free"; `balanced` default for a daily-driver laptop; `aggressive` only for a dedicated inference Mac or when the set cannot fit otherwise (it lets macOS compress up to half of other apps' memory). `custom` + `memory_guard_custom_ceiling_gb` pins a ceiling |
+| `memory.prefill_memory_guard` | C | always `true` |
+| `memory.soft_threshold`/`hard_threshold` | D | leave `0.85/0.95`: those two values mean "use the tier's own watermarks"; any other value overrides every tier |
+| `scheduler.max_concurrent_requests` | C/D | `min(real parallel clients, concurrent_seqs(ctx))`, never above 8 unless measured; speed-head lane = 1 |
+| `scheduler.chunked_prefill` | X | `true` when concurrency > 1 or prompts are long; `false` for single-stream speed |
+| `scheduler.prefill_priority` | X | `context` (default) for long-context work |
+| `cache.enabled` | C | `true` for agentic or coding use (prefix reuse is the main speedup) |
+| `cache.ssd_cache_dir` | C | fast internal SSD with most free space (`null` = `~/.omlx/cache`); never a slow external drive |
+| `cache.ssd_cache_max_size` | D | `"auto"` is half of free space + cache and can eat a nearly full disk. Use `min(auto, free - max(100 GB, 15% of disk))` and at least `3 x ctx x kv_per_token` for the largest model |
+| `cache.hot_cache_max_size` | D | `"0"` = off. Else `min(20% of RAM, free_for_kv - KV of running sequences)`; `"0"` if under ~8 GB; `"auto"` is not valid |
+| `cache.hot_cache_write_through` | X | `true` only with a hot cache and frequent restarts/evictions |
+| `sampling.max_context_window` (32768), `max_context_window_policy`, global `max_tokens/temperature/top_p/top_k/repetition_penalty` | S/D | fallbacks only; per-model values win; keep generic `1.0 / 0.95 / 0 / 1.0` |
+| `server.host`, `port`, `cors_origins`, `server_aliases` | N | `127.0.0.1` unless LAN was asked for; narrow `cors_origins` from `*` if a browser app uses it |
+| `auth.api_key`, `secret_key`, `sub_keys` | N | strong random key whenever the server leaves loopback; rotate any key pasted into chat or a log |
+| `model.model_dirs`, `model_fallback`, `hide_helper_models` | N | directories holding weights; `model_fallback` false |
+| `claude_code`, `integrations.*`, `mcp`, `network`, `huggingface`, `ui`, `usage`, `idle_timeout` | N | integration wiring: tier-to-model mapping from the user's priorities; each role's model must satisfy R3 co-residency |
+| other `S` items | S | burst decode mode, keepalives, upload limits, log level, retention, `prefill_safe_zone_ratio` 0.80, `prefill_min_chunk_tokens` 32, GDN snapshot/sidecar settings (`auto`, `512MB`, `fp32`), `decode_fairness` true, `embedding_batch_size` 32, `initial_cache_blocks` 256, `ane_compile_cache` false |
+
+### oMLX per-model JSON
+
+| Setting | Class | Rule |
+|---|---|---|
+| `max_context_window` | C/D | an **admission cap** (longer prompts rejected), not an allocation: `min(CTX_NATIVE, context_cap for planned concurrency, longest window the client sends)`; with YaRN cap at `original_max_position_embeddings` unless more is needed |
+| `max_tokens` | D | non-thinking: 2x the longest expected answer (>= 2048 for code); thinking: budget + answer allowance and never capped below it |
+| `temperature top_p top_k min_p repetition_penalty presence_penalty` | C | from the card sheet (R10) |
+| `force_sampling` | X | `true` pins temperature/top_p/top_k so clients cannot override; only when a client sends bad values |
+| `enable_thinking`, `thinking_budget_enabled`, `thinking_budget_tokens`, `reasoning_parser`, `preserve_thinking` | C | R11 |
+| `turboquant_kv_enabled/scheme/bits` | D | R7; schemes `turboquant`, `affine4`, `affine8`; a format change reloads the engine and invalidates cached prefixes |
+| `turboquant_skip_last` | S | `true` |
+| `mtp_enabled`, `mtp_adaptive_max_depth`, `mtp_fixed_depth` | D | R12 |
+| `dflash_enabled` + `dflash_*` | X | only when a drafter exists for that exact model; exclusive with MTP |
+| `specprefill_*` | X | experimental, lossy sparse prefill for MoE; off for code-exactness; only for very long prompts where measured TTFT is the bottleneck |
+| `qwen35_ane_prefill_*`, `qwen35_oq_a8_enabled` | X | off by default; enable only if the engine's benchmark (`/admin/api/bench/ane-tune`) beats GPU prefill on this chip; `oq_a8` is M5+ only, prefill-only, changes numerics, exclusive with ANE prefill |
+| `moe_expert_offload_*`, `qwen4_ple_ssd_offload`, `deepseek_v41_engram_ssd_offload` | X | only when `resident_weights > usable`; trades decode speed for fit (PLE-on-SSD is about 2.5x slower) |
+| `activation_fp16_enabled` | X | M1/M2 (no native bf16) |
+| `ttl_seconds` | D | `max(typical gap between uses, 5 x reload time)`, reload ~ weights / SSD read speed (3-6 GB/s internal, measure) |
+| `is_pinned` | D | pin only models that satisfy R3 together; pinned models are never evicted, so loading another can fail |
+| `max_tool_result_tokens` | D | heuristic `CTX/16` to `CTX/32` |
+| `model_alias`, `is_default`, `is_hidden`, `model_type_override`, `chat_template_kwargs`, `forced_ct_kwargs` | N | naming and routing; `chat_template_kwargs` (for example `{"enable_thinking": false}`) only for knobs the template reads |
+
+### Writing and applying
+
+0. **Freshness check (step 0 of the config map above):** before any config write, look up the engine's latest release tag and changelog, README/docs and config schema at the installed and latest versions; follow the live source if it disagrees with this Part and tell the user what changed. If an older section below cites an earlier engine version, the step 0 result wins.
+1. Compute values and write flat files with a header note of the inputs (RAM, wired limit, model repo id and revision).
+2. Back up first (`<name>.<timestamp>.bak`, keep 5). With the server running prefer the admin API (`POST /admin/api/global-settings` returns `runtime_applied`; `PUT /admin/api/models/{id}/settings`); edit `settings.json` directly only with the server stopped. Keys are read silently from config, never printed.
+3. KV format, ANE and MTP/DFlash changes need an unload and reload: tell the user and ask before restarting a server in use.
+4. Validate, run the health check and benchmark, then record as known-good.
+5. Cross-check against the engine: `GET /admin/api/hf/recommendations` and `/admin/api/models/{id}/settings/optimal`; if the bot's number and the engine's differ by more than ~10%, trust the engine and log why.
+
+### Setting names across engines
+
+| Concept | oMLX | mlx-lm server | llama-server | Ollama | LM Studio |
+|---|---|---|---|---|---|
+| Context | `max_context_window` | `--max-kv-size` (rotating cache: caps memory by overwriting old tokens, keeps the first 4; not a native-context setting) | `-c` | `num_ctx` / `OLLAMA_CONTEXT_LENGTH` | Context Length |
+| Max output | `max_tokens` | `--max-tokens` | `-n` | `num_predict` | Response limit |
+| Sampling | same names | `--temp --top-p --top-k --min-p` | same | `temperature top_p top_k min_p` | preset |
+| Repetition / presence | `repetition_penalty`, `presence_penalty` | per-request (verify `--help`) | `--repeat-penalty --presence-penalty` | `repeat_penalty`, `presence_penalty` | preset |
+| KV quantization | `turboquant_kv_*` | `--kv-bits --kv-group-size --quantized-kv-start` (setting `--kv-bits` turns off server batching) | `--cache-type-k/-v` (quantized V needs flash attention; on Metal K and V must be the same type) | `OLLAMA_KV_CACHE_TYPE` + `OLLAMA_FLASH_ATTENTION=1` | K/V quantization |
+| Concurrency | `max_concurrent_requests` | `--decode-concurrency --prompt-concurrency` | `-np` | `OLLAMA_NUM_PARALLEL` | max concurrent predictions |
+| Prefix cache | paged RAM + SSD | `--prompt-cache-size --prompt-cache-bytes` | `--cache-reuse` | automatic | automatic |
+| Prefill chunk | `chunked_prefill` | `--prefill-step-size` | `-b` / `-ub` | `num_batch` | evaluation batch size |
+| Keep loaded | `is_pinned`, `ttl_seconds` | one model per server | n/a | `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS` | auto-evict / TTL |
+| Speculative | `mtp_*`, `dflash_*`, `specprefill_*` | `--draft-model --num-draft-tokens` | `--model-draft --draft-max` | n/a | draft model |
+| Memory / GPU | `memory_guard_tier` + wired limit | wired limit | `-ngl 99` + wired limit | wired limit | loading guardrails |
+
+mlx-lm names were checked against its server source; the others come from public docs: confirm with `--help` or the settings UI before writing. DwarfStar, EXO and speed-head candidates follow each project's own docs, under the same flat-file, backup and benchmark discipline. There is no `gpu_memory_utilization` on a Mac: the equivalents are the wired limit and the oMLX guard tier. Do not invent other memory knobs.
+
+### KV cache quantization per engine (verified Dec 2026: mlx-lm 0.32.2, mlx-vlm 0.8.4, llama.cpp master)
+
+Lesson source: a viral NVIDIA post (sudoingX, Qwen3.6-27B at 262k on 24 GB with q4_0 K+V). The memory math held; its speed claims ("q8 KV 3x slower", "q4 flat 40 tok/s") had no benchmark and do not transfer to Macs. Take the method, not the numbers or the flags.
+
+- **mlx-lm:** `--kv-bits 8|4 --kv-group-size 64 --quantized-kv-start 5000` (generate, cache_prompt, server). Only the full-attention `KVCache` entries are quantized on hybrids. Attention on a quantized cache is not fused and holds a `prefill_step_size x context` score matrix, so lower `--prefill-step-size` at long context. With `--kv-bits` set, `mlx_lm.server` serves one request at a time (source: `mlx_lm/SERVER.md`).
+- **mlx-vlm:** `--kv-bits N` (float), `--kv-quant-scheme uniform|turboquant`, `--kv-key-bits`, `--kv-value-bits`, `--kv-key-scheme`, `--kv-value-scheme`, `--kv-group-size`, `--quantized-kv-start` (default 5000), `--max-kv-size`; server concurrency `--max-num-seqs`. Fractional bits (e.g. 3.5) turn on TurboQuant; the README measures it slower than unquantized at 20k context (faster only at 512k+). Mixed schemes dequantize every step, are slower and fail under continuous batching. The last full-attention layer stays unquantized.
+- **llama.cpp on Metal (only when the author ships GGUF):** `-ctk/-ctv` default f16; quantized V requires flash attention (`-fa` auto switches on). The Metal FA kernel supports q4_0/q4_1/q5_0/q5_1/q8_0 KV only when K and V are the same type, so mixed K/V falls off Metal. No primary Metal benchmark of the slowdown exists: measure it.
+- **Quality is model-specific.** One test (llama.cpp discussion #23470) found q4_0 K+V changed 2/500 answers on Qwen3.6-27B but 375/500 on Qwen2.5-7B. Which of K or V is more sensitive differs by model and engine (llama.cpp PR #7412 says K; mlx-vlm gives V the extra bit for Qwen3.5). Never assume; run the quality mini-eval for each KV setting.
+
+- **Gibberish or loops: KV precision goes UP, not down.** Unsloth's Qwen3.6 guide (https://unsloth.ai/docs/models/qwen3.6): "If you're getting gibberish, your context length might be set too low. Or try using `--cache-type-k bf16 --cache-type-v bf16`." Treat that as the model-author/quantizer default for Qwen3.6 on llama.cpp. Community reports differ (some see 8-bit KV fine, others fewer loops after leaving bf16), so debugging order is: fix the chat template and sampling per the card first, then raise KV to 16-bit, then compare 8-bit with the quality mini-eval. Never answer loops by dropping KV to 4-bit. On MLX, no `--kv-bits` means the cache stays at the model's activation dtype (UNVERIFIED per model: check `cache.keys.dtype` in a run).
+- **Speed at filled context:** a "flat tok/s from 4k to 262k" claim is only true if measured with the context actually filled. Always run the ladder with real prompts of that length; decode speed is reported per rung, never extrapolated from an empty context.
+
+### mlx-serve: merged speedups vs tagged releases (verified Dec 10, 2026)
+
+- **A merged PR is not a shipped release.** Before claiming a speedup is "in mlx-serve", compare the PR's merge commit with the latest release tag (GitHub compare base=<tag> head=<merge sha>; status "ahead" means the release lacks it). Example: PR #1510 (Inkling 2 Mini NAX quantized-KV verify attention) merged 2026-12-07 as 76250c0; latest release v26.12.2 (2026-12-05) does not contain it, so the only path is a source build pinned to a main commit that contains the merge.
+- **Source build (docs/building.md at the pinned commit):** macOS 26.2+, Xcode 26.2+ with the Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain` if `xcrun -sdk macosx metal --version` fails), `brew bundle install --file=Brewfile`, `git submodule update --init`, `./scripts/fetch-zig.sh` (Zig 0.17 into .zig-toolchain/), `./scripts/fetch-llama.sh && ./scripts/build-mlx.sh`, `zig build -Doptimize=ReleaseFast` (Debug is 2-4x slower). Brew bottles of mlx omit NAX kernels; the repo's pinned submodule build includes them.
+- **Flags (docs/cli.md):** `--host` defaults to 0.0.0.0 (always pass 127.0.0.1); `--kv-quant {off,4,8}` default off (docs: about -10% decode at 2-4K, saves 2x/4x KV RAM); `--kv-attn-mode {auto,dense,fused}` default auto; `--max-concurrent` default 1 (queue sizing; concurrent requests batch-decode either way); `--timeout` default 300 s stall timeout; `--warmup-full` compiles kernels before ready (recommended for benchmarks); `--reasoning-budget` default -1; `--no-drafter` disables a checkpoint's bundled `drafter/`.
+- **NAX-gated kernels are M5-class only.** #1510's kernels and its auto crossover engage only on NAX GPUs and only at `--kv-quant 4|8`; M1-M4 are unchanged. Confirm engagement by the server log line `[kv-attn] inkling2 decode_quant_split_nax engaged`. Conversely the mlx-serve "spin one P-core" decode boost (PR #1549) helped the M5 Ultra but showed no gain on an M5 Max per its author: always check which chip a claimed speedup was measured on.
+- **Inkling 2 Mini KV math (looped model):** every loop visit has its own cache entry (src/plugins/inkling2/AGENTS.md). From config.json: 24 layers, layers 6-17 run 3 passes = 48 visits; 4 global layers (5, 11, 17, 23) = 8 global visits; 8 KV heads x 128 dim -> 32 KiB/token bf16, about 32 GiB at 1M; 40 sliding visits x window 1024 add about 0.16 GiB. Counting layers instead of visits undercounts KV by 2x. Recommended pack: ddalcu/Inkling-2-Mini-MLX-8bit (19.7 GB incl. mtp.safetensors and DFlash2 drafter/). Reasoning control is `reasoning_effort` in the chat template (none 0.0, minimal 0.1, low 0.2, medium 0.7, high 0.9, xhigh/max 0.99; default 0.9 when unset); no card publishes sampling, generation_config says temperature 1.0.
+- **Author's bench tool:** mlx-serve numbers come from llmprobe (github.com/ddalcu/llmprobe) via tests/bench.sh: warm-up discarded, median of three.
