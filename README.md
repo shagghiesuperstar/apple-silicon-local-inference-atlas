@@ -8,11 +8,36 @@ Totals: 121 rows, 95 VERIFIED, 26 UNVERIFIED.
 
 | File | Contents |
 |---|---|
-| [inference-engines.md](inference-engines.md) | Engines, kernels, servers (oMLX, Splash, Kapitsa, MTPLX, Magnitude, uzu, mlx-lm, Ollama, LM Studio, llama.cpp ...) |
-| [uncensored-abliteration.md](uncensored-abliteration.md) | Abliteration tools and uncensored model publishers (opt-in only) |
-| [model-engineering-quantizers.md](model-engineering-quantizers.md) | Model makers, quantizers, MLX converters |
-| [watch-list.md](watch-list.md) | Handles, repos and HF orgs to check first for new releases |
-| [data/ecosystem.csv](data/ecosystem.csv) | Every row, machine-readable |
+| [latest/inference-engines.md](latest/inference-engines.md) | Engines, kernels, servers (oMLX, Splash, Kapitsa, MTPLX, Magnitude, uzu, mlx-lm, Ollama, LM Studio, llama.cpp ...) |
+| [latest/uncensored-abliteration.md](latest/uncensored-abliteration.md) | Abliteration tools and uncensored model publishers (opt-in only) |
+| [latest/model-engineering-quantizers.md](latest/model-engineering-quantizers.md) | Model makers, quantizers, MLX converters |
+| [latest/watch-list.md](latest/watch-list.md) | Handles, repos and HF orgs to check first for new releases |
+| [latest/ecosystem.csv](latest/ecosystem.csv) | Every row, machine-readable |
+
+## Always use `latest/`
+
+**Always use `latest/` for the current ranking; `snapshots/` keeps dated history; `data/pool.csv` is the growing pool.**
+
+Stable raw links (these always point at the current ranking, because `latest/` is overwritten each week):
+- Inference engines (Category 1): https://raw.githubusercontent.com/shagghiesuperstar/apple-silicon-local-inference-atlas/main/latest/inference-engines.md
+- Uncensored / abliteration (Category 2): https://raw.githubusercontent.com/shagghiesuperstar/apple-silicon-local-inference-atlas/main/latest/uncensored-abliteration.md
+- Model engineering / quantizers (Category 3): https://raw.githubusercontent.com/shagghiesuperstar/apple-silicon-local-inference-atlas/main/latest/model-engineering-quantizers.md
+- Watch list: https://raw.githubusercontent.com/shagghiesuperstar/apple-silicon-local-inference-atlas/main/latest/watch-list.md
+- All rows, CSV: https://raw.githubusercontent.com/shagghiesuperstar/apple-silicon-local-inference-atlas/main/latest/ecosystem.csv
+- Growing pool: https://raw.githubusercontent.com/shagghiesuperstar/apple-silicon-local-inference-atlas/main/data/pool.csv
+
+Note: in the CSV files under `latest/` and `snapshots/`, line 1 is the snapshot header; the CSV column header is line 2.
+
+| Path | Contents |
+|---|---|
+| `latest/` | Current ranked lists (overwritten weekly) |
+| `snapshots/YYYY-MM-DD/` | Dated, unchanged copy of `latest/` from that week's run |
+| `data/pool.csv` | Every candidate ever considered, with first_seen, last_seen, last_rank and status; only grows |
+| `data/ecosystem.csv` | Original 2026-12-10 machine-readable table (same rows as latest/ecosystem.csv) |
+| [METHOD.md](METHOD.md) | Weekly refresh, verification and ranking method |
+| [CHANGELOG.md](CHANGELOG.md) | Weekly entries: counts and movers (new in, dropped out, biggest rank changes) |
+
+The top-level copies of the three category files and the watch list are kept so old links keep working; they point to `latest/`.
 
 ## How to use
 - New model or engine shows up: (1) read the author's own post/repo and model card, (2) check the HF API (`https://huggingface.co/api/models?author=<org>&sort=downloads&direction=-1&limit=10`; the author filter is **case-sensitive**), (3) check the GitHub repo (stars, last push, archived flag, license, newest tag), (4) only then recommend it.

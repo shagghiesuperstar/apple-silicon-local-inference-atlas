@@ -1,3 +1,5 @@
+> **Note (2026-12-10):** this top-level copy is kept so old links keep working. The current ranking is always in [latest/watch-list.md](latest/watch-list.md); dated history is in [snapshots/](snapshots/); the growing pool is [data/pool.csv](data/pool.csv).
+
 # Watch list (verified Dec 10, 2026)
 
 Check these first for new models and engines.
