@@ -2,6 +2,10 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-10 · skills/ added
+
+Added [skills/](skills/): the full reference Parts (safety, setup, run, engines-and-settings, multi-mac-cluster) and two hash-pinned scripts that the Local Inference Optimizer Grok Bot template fetches at runtime. No ranked list changed.
+
 ## 2026-12-10 rev 2 · Shag's revised Category 1 (inference engines)
 
 Shag sent a revised Category 1 (inference engines, Apple Silicon kernels and servers, including key people), ranked top 50. It replaces the 21-row Category 1. His ranking order is kept; nothing was re-ranked. Same-day revision, so `snapshots/2026-12-10/inference-engines.md` was updated to match `latest/` (both carry "(rev 2, Shag's revised list)" in the header).
