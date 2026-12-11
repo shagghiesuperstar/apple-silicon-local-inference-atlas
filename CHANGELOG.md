@@ -2,6 +2,17 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-10 · skills/: four UNVERIFIED items checked against source
+
+Research on the box from shallow clones at pinned tags (source reads plus measured runs); full notes are kept outside this repo. Checked versions: LM Studio app 0.4.31 build 1 (closed source; lms CLI f2451dc, lmstudio-js 27b3c19, docs 8c7159b), vllm-metal v0.34.0 (pins vLLM v0.34.0), SGLang v1.0.0, mlx-lm v0.32.2, mlx-vlm v0.8.4, oMLX v0.8.6rc1, exo v1.0.71 (fd707de) and main a60b956.
+
+1. **LM Studio per-model defaults (partly verified).** File: `<home>/.internal/user-concrete-model-default-config/<publisher>/<model>[/<file>.gguf].json`, known only from bug-tracker reports (#1540, #969, #1678, #2061). Schema `{preset, operation:{fields}, load:{fields:[{key,value}]}}` and key names verified from the open SDK and docs. Config layers `apiOverride` > `userModelDefault` > `modelDefault`, last layer wins. Still UNVERIFIED: the app-side merge order and the exact file-name form on 0.4.31; each has a read-only confirm command in the text.
+2. **vllm-metal and SGLang precedence (verified).** CLI flag > YAML `--config` > defaults (vLLM `argparse_utils.py:565-592`; SGLang `server_args_config_parser.py:94,120`, also measured). Env vars are separate switches, except the flag wins in `--api-key` > `VLLM_API_KEY` and `--admin-api-key` > `SGLANG_ADMIN_API_KEY`.
+3. **MLX KV cache dtype (verified).** With no `--kv-bits`, the cache is unquantized and takes the dtype of the checkpoint's stored weights or scales (`mlx_lm/models/cache.py:355-356`; measured). Quantized KV is CLI-global in mlx-lm (no per-request or per-model field; `RotatingKVCache` raises `NotImplementedError`), server-wide and live-patchable in mlx-vlm, and per model in oMLX (`turboquant_kv_*` in `~/.omlx/model_settings.json`).
+4. **exo remote code (verified).** `ModelCard.trust_remote_code` defaults to True and no built-in card overrides it (0 of 138 at v1.0.71, 0 of 176 at main); only custom cards from `POST /models/add` are False. The Kimi-K2 tokenizer execs model-folder Python regardless of the flag. v1.0.71's pinned mlx-lm fork runs a `config.json` `model_file` with no trust gate; main pins upstream mlx-lm, which has the gate.
+
+Files changed: `skills/local-inference-engines-and-settings.md`, `skills/local-inference-setup.md` (its engines-and-settings and multi-mac-cluster Parts), `skills/local-inference-multi-mac-cluster.md`, `skills/local-inference-safety.md` (download safety gate step 3 now names `model_file`; new "Engine-side remote code: exo" note). The hash-pinned scripts `verify_download.py` and `omlx_budget.py` are unchanged. No ranked list changed.
+
 ## 2026-12-10 · skills/ added
 
 Added [skills/](skills/): the full reference Parts (safety, setup, run, engines-and-settings, multi-mac-cluster) and two hash-pinned scripts that the Local Inference Optimizer Grok Bot template fetches at runtime. No ranked list changed.
