@@ -2,6 +2,14 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-14 · skills/: synced from the live bot
+
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md) rebuilt for Pirate Face `pf` 0.3.1 (was 0.2.44): qBittorrent required to seed existing files since 0.3.0, Smart Seeding and the Seed Fleet page, intake questions, recommendation matrix, fully automated setup flow, settings page and privacy presets, troubleshooting. Owner-specific details replaced with generic wording.
+- Added [skills/local-inference-pirateface/scripts/](skills/local-inference-pirateface/scripts/): the six helper scripts that Part refers to.
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): oMLX 0.8.6rc2+ DFlash and oQ naming; MTPLX updated from v2.13.3 to v3.0.0 (config keys, defaults, traps); field lessons of 2026-12-12 (new architecture support in dev commits or forks) and 2026-12-13 (partial-edit community packs, SSD-streaming engines).
+- [skills/README.md](skills/README.md): Pirate Face entries added.
+- The other Parts were compared with the live skills and have no content changes (only formatting and combined-Part cross-reference wording differ). The hash-pinned scripts `verify_download.py` and `omlx_budget.py` are unchanged. No ranked list changed.
+
 ## 2026-12-14 · weekly refresh
 
 Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API (stars, last push, archived flag, license) and `releases/latest` redirect for every GitHub repo in the lists; Hugging Face API (`author=` filter, case-sensitive, newest 8) for every HF org/author; X user lookup for all 47 watch-list handles plus 11 new ones; X recent-week searches (Apple Silicon/MLX releases, uncensored/abliteration, quantization/MTP/DFlash) and recent posts of @jundotkim, @Darkolorin, @Prince_Canuma, @ddalcu, @rapidmlx, @elder_plinius. VERIFIED = existence, activity and bio/description re-fetched this run; rows with no fetchable link this run were downgraded to UNVERIFIED ("not re-checked this run"). Vendor and author speed/quality numbers stay vendor-run and were not re-measured.

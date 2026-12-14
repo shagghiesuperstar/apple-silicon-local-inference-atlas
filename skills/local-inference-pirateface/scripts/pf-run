@@ -1,0 +1,25 @@
+#!/bin/zsh
+# pf-run: run the pinned pf with client credentials loaded from 600 files, never from the command line.
+# Install: copy to ~/.local/bin/pf-run (mode 700). Supersedes the Transmission-only pf-seed wrapper.
+# Reads (only if mode 600): ~/.config/pirateface/qbt_auth (one line user:pass) -> QBT_USER, QBT_PASS
+#                           ~/.config/pirateface/tr_auth  (one line user:pass) -> TR_AUTH
+# pf itself reads the account key from ~/.config/pirateface/key (mode 600, re-locked by pf >= 0.3.0 on every write).
+# Never echoes a value. No xtrace.
+emulate -L zsh
+unsetopt xtrace verbose
+CFG="$HOME/.config/pirateface"
+PF="${PF_BIN:-$HOME/.local/bin/pf}"
+chk() { [ -f "$1" ] && [ "$(stat -f '%Lp' "$1")" = "600" ]; }
+if chk "$CFG/qbt_auth"; then
+  IFS= read -r _qa < "$CFG/qbt_auth"
+  export QBT_USER="${_qa%%:*}" QBT_PASS="${_qa#*:}"; unset _qa
+  export QBT_URL="${QBT_URL:-http://127.0.0.1:8090}"
+fi
+if chk "$CFG/tr_auth"; then
+  IFS= read -r _ta < "$CFG/tr_auth"; export TR_AUTH="$_ta"; unset _ta
+  export TR_HOST="${TR_HOST:-127.0.0.1:9091}"
+fi
+export PF_NO_RESCUE="${PF_NO_RESCUE:-1}"   # don't auto-send rescue requests for repos you look up (issue #348)
+export PF_NO_STAR_HINT=1
+export PIRATEFACE_SEEDS="${PIRATEFACE_SEEDS:-$HOME/pirateface-seeds}"
+exec "$PF" "$@"

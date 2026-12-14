@@ -1,96 +1,244 @@
 ---
 name: local-inference-pirateface
-description: Use when a local model download on an Apple Silicon Mac is large, stalled, gated or removed from Hugging Face, or the user asks about Pirate Face (pirateface.co), P2P/torrent model downloads or seeding models they already have.
+description: >-
+  Use when a local model download on an Apple Silicon Mac is large, stalled,
+  gated or removed from Hugging Face, or the user asks about Pirate Face
+  (pirateface.co), P2P/torrent model downloads, seeding models they already
+  have, Smart Seeding / Seed Fleet, the Pirate Face settings page, privacy on
+  Pirate Face, or making a Mac a reliable seeder. Covers intake questions,
+  recommendations, the fully automated setup the bot runs, the settings and
+  privacy reference, and troubleshooting.
 ---
-
 ## Part: local-inference-pirateface
 
-GOLDEN RULE: never guess. Every fact below was read on Dec 10, 2026 from Pirate Face's own site, agent files, PyPI page or GitHub repo (sources at the end), or measured where marked. Anything not confirmed is labeled UNVERIFIED. Re-check the live sources before use (freshness rule, `local-inference-setup (Part: engines-and-settings)`, Step 0): the CLI shipped 48 PyPI releases from Oct 11 to Dec 6, 2026 (CST).
+GOLDEN RULE: never guess. Every fact below was read on Dec 14, 2026 (America/Chicago) from Pirate Face's live site, its JS and i18n bundles, its public API, its agent files, PyPI, the pirateface_cli GitHub repo at tag v0.3.1, the qBittorrent and Transmission sources/docs at their pinned releases, or measured on a test Mac (Dec 11-13, 2026) or on Grok Bot's Linux box. Each fact names its source. Anything not confirmed is labeled UNVERIFIED with the command that would verify it. Re-check the live sources before use (Step 0): the CLI shipped 8 releases between Dec 11 and Dec 14 (0.2.45 to 0.3.1), and the settings page changed after Dec 11.
 
-### What it is
+**The user is not a terminal person.** The bot runs every command itself on the Mac (Shell with the Mac's machineId, inside the secret guard). The only things handed to the user are true human steps (sign in, claim a handle, generate a key, privacy toggles, macOS permission prompts, a router or VPN port setting), each as a direct link plus numbered click steps. Secrets (the pfct_ key, a client password) are collected only through the bot's masked secret-request card and written straight to a mode-600 file; never pasted in chat, never typed into a terminal by the user, never echoed. Load local-inference-secret-hygiene first and run every Mac batch inside its guard (scripts/pf_preflight.sh embeds a copy with Pirate Face patterns: pfct_ keys and keyed tracker URLs).
 
-Pirate Face (https://pirateface.co) is a site plus a command-line tool, `pf`, that lists open-weight models as BitTorrent magnet links and checks them against Hugging Face's checksums. The site's FAQ says: "It indexes eligible Hugging Face models, records source checksums, and lists community torrents so people can share the files." It does not host model files itself ("Pirate Face does not host model files in any way"). For models already on Hugging Face it adds Hugging Face as a web seed, so a torrent works even with 0 peers.
+---
 
-- **CLI:** PyPI package `pirateface`, MIT license, "Development Status :: 3 - Alpha", Python `>=3.12,<3.14`. Source: https://github.com/pirateface/pirateface_cli (MIT, created Oct 11, 2026). Latest release when checked: **v0.2.44** (PyPI upload Dec 6, 2026, 6:15 AM CST).
-- **Cost:** browsing, downloading and seeding are free and need no account (FAQ: "You can browse, download, and seed without an account."). An account (a "handle", with a `pfct_` key) is needed only for `pf seed`, `pf submit`, `pf work`, `pf restore` and points. Pirate Face also sells "ZK Inference", which is anonymous *cloud* inference through OpenRouter, paid with added funds. That is not local inference, so it is out of scope here; its prices are UNVERIFIED.
-- **Scale (site API, Dec 10, 2026, 9:15 AM CST):** 167,486 listed models, 24,819 torrents seen by the tracker, 31,924 tracker seeds (`/api/stats/totals`). The homepage says "Browse 669k+ eligible models".
+### 1. What it is
 
-### Why it matters for local inference on Macs
+Pirate Face (https://pirateface.co) lists open-weight models as checksum-verified BitTorrent magnets. "Pirate Face does not host weights. Every model is a checksum-verified magnet link that peers keep alive even if this site disappears." (site banner, i18n disclaimerBanner.body). For models still on Hugging Face it adds Hugging Face as a web seed, so a torrent downloads even with 0 peers (FAQ web-seed.a1). Removed models that live on through peers are marked Rescued (FAQ model-downloads.a2).
 
-Local inference starts with a multi-gigabyte download, and the template's download safety gate already trusts exactly one thing: the Hugging Face SHA-256 for a pinned revision. Pirate Face adds a second way to get those same bytes, checked against the same hashes:
+- **CLI:** PyPI `pirateface`, MIT, Python >=3.12,<3.14. Latest **v0.3.1** (PyPI upload Dec 14, 2026, 12:17 PM CST; git tag v0.3.1 = rev:7b5c814cdb1cadad829eb2f97d4c2ac52bb46dc0; wheel sha256:d408292dfe0ce7d780a4230b260810187f1c3d4cc3071a7ff46650212a3835c9; sdist sha256:5c137765d22a03a4b7b0d6317808480d0223a0fcc7e161d67b9466366b93e596). Dependencies: huggingface-hub>=2.0, libtorrent>=2.0, tqdm, and resumablesha256==1.0 on darwin arm64/x86_64 (PyPI requires_dist).
+- **Free, no account needed** to browse, download or seed an existing torrent (FAQ why-register.a1). An account + handle + Community torrent key (pfct_) is needed for: `pf seed` (it loads the key first, seed/command.py `seed()`), `pf submit`, `pf work`, `pf restore`, and earning points (skill.md "Account and key"). Smart Seeding runs without a key; with a saved key its heartbeat carries it (fleet/heartbeat.py `send()`).
+- **Scale (GET /api/stats/totals, scrape Dec 14, 2026, 12:25 PM CST):** 197,910 listed models, 28,386 tracker torrents, 41,193 tracker seeds, 16,305 more via DHT ("dhtMore", a new field). Dec 10 was 167,486 / 24,819 / 31,924.
+- **ZK Inference ("Private chat", /inference)** is paid *cloud* inference: USDC on Base only, credit tied to an API key kept only in that browser ("Lose the key and you lose its credit", "Can't be withdrawn"), requests go through "a sealed Intel TDX enclave, which hides personal details before OpenRouter sees them" (i18n privateChat.*). It does **not** anonymize torrenting. Out of scope for local inference.
 
-- **Models can disappear.** If a repo is removed from Hugging Face, "the magnet can still work while peers have complete copies". Models recovered that way are marked **Rescued**. When pirateface.co itself is down, `pf` falls back to a weekly magnet index cached in `$PF_CACHE/index/shards/` (README, "When Pirate Face is down").
-- **Same integrity contract.** "Files are checked against Hugging Face's SHA-256 before they are trusted"; offline, the bytes are checked against the torrent's piece hashes instead (README). The magnet download "verifies each piece" (site download menu).
-- **Big-model ergonomics.** The site recommends the magnet for big models: "Pause/resume, pulls from Hugging Face + the swarm, verifies each piece." If a peer stalls, that file "comes from Hugging Face as usual" (README).
-- **Knows Mac-relevant formats.** `pf` treats `.safetensors`, `.gguf` and `.mlx` files as weights (`pirateface/_internal/regex.py:18` @v0.2.44). It handles split GGUF quants and can seed from the Hugging Face cache and the Ollama model store (`pirateface/seed/from_cache.py`; `OLLAMA_MODELS` in the README settings).
-- **Disk and provenance tools.** `pf dedupe` finds duplicate Hugging Face cache blobs and hardlinks them only with `--apply` (dry run by default). `pf origin <path>` hashes local files and reports whether they came from HF, ModelScope, Ollama or a lab; `--index` runs fully offline.
+### 2. What changed recently (dated)
 
-### What it does (commands, verified with `pf --help` at v0.2.44)
+| When (CST) | Change | Why it matters here |
+|---|---|---|
+| Dec 11, 2:24 AM | pf 0.2.45: `--hashing-threads` for seed/submit | faster packaging of sharded models |
+| Dec 12, 8:53 AM | pf 0.2.46: **Smart Seeding** (`pf smart-seed --budget`, first named "fleet") | new way to contribute: pledge disk, pf picks scarce files |
+| Dec 12, 6:50 PM | pf 0.2.48: `pf seed --budget SIZE` = Smart Seeding | same command, two spellings |
+| Dec 13, 9:04 AM | pf 0.3.0: **linked files are rechecked before seeding, and that recheck needs qBittorrent** (#356); spill client backend (#344); key file forced 600/dir 700 on every write (#370); `pf restore` prompts before uploading (#371) | Transmission-only Macs can no longer `pf seed org/model FOLDER` a listed model from existing files |
+| Dec 14, 12:17 PM | pf 0.3.1: **refuses gated/private repos** and asks for the submission terms before seeding (#381); LSD off, **PF_NO_INCOMING** (#389); **PF_NO_UPLOAD / PF_MAX_UPLOAD_RATE / PF_NO_DHT** env vars, also in hook mode (#382); `pf restore` stays inside the named folder (#386); Smart Seeding keeps higher-priority holdings (#397) | quieter defaults, safer seeding, upload caps for long-running Python processes |
+| after Dec 11, 3:18 PM (first seen Dec 14) | Settings: Privacy now has a 3-way **Leaderboard** choice (Show my name / Anonymous / Not listed), a new **Profile visibility** (Hide my profile) switch, Transfer totals, Rescue visibility; new **Delete account**; Community key **Replace / Revoke**; "Connections" renamed **Linked accounts**; "Session" renamed **Account**; HF org list with "Claim the page" | the privacy presets in section 6 |
+| first seen Dec 14 | **Seed Fleet** page at https://pirateface.co/seed ("Lend spare disk to models under 3 seeders", "Extra pts", live node map from /api/smart-seed/live) | Smart Seeding is public: node display names and handles show there |
+| Dec 14 (page date reads Dec 15, 2026) | Privacy policy updated: account deletion keeps torrents, points, seeding totals and license acceptances under "Deleted member"; linked account IDs become a keyed fingerprint | what "delete" really removes |
 
-| Command | What it does |
+Open upstream bugs that change recommendations (GitHub issues, open on Dec 14): smart-seed holds files but seeds nothing after a restart (#405), files already on disk time out in libtorrent's check and are recorded as partial (#401), same-named plan entries share one folder and overwrite each other (#400), plan allocates budget to torrents whose .torrent is 404 (#402); `pf seed` removes a torrent already in qBittorrent when its add gets 409 (#403); a listing's .torrent can 404 while submit says "already listed" (#408); hook-mode network exposure (#349). Re-check them at Step 0.
+
+### 3. Intake questions (ask these, in this order, with the default ready)
+
+Ask in one short message; accept "defaults" as an answer. Each default is what the bot recommends and why.
+
+1. **What do you want from Pirate Face?** (a) download only, (b) seed the models you already keep, (c) also submit models that aren't listed, (d) also lend spare disk (Smart Seeding).
+   *Default: (b) + (c) on an always-on Mac, (a) on a laptop.* Seeding what you already store costs no extra disk; submitting earns first-listing points and keeps rescues alive. Smart Seeding waits until #400/#401/#405 are fixed.
+2. **Which Mac, and where do the models live?** *Default: the always-on desktop Mac (Studio or mini) with the model library on its external drive; never a laptop that sleeps.* Seeds only count while the client runs and the drive is mounted at the same path (seeding guide, "Your seed is healthy when").
+3. **Are you OK with peers seeing this Mac's public IP?** Peers always see it; Pirate Face says "The torrent protocol provides integrity and distribution, not anonymity" (seeding guide). *Default: if no, use a VPN with port forwarding (Proton VPN paid plans on P2P servers, or AirVPN) bound to the client, or a seedbox; if yes, forward one fixed port on the router.* A residential proxy that only carries outbound traffic gives 0 inbound peers (field-measured: "Port is open: No", 0 peers).
+4. **How much upload can it use?** *Default: half of the measured upload capacity (bot measures with macOS `networkQuality`), capped at 10 MB/s to start (a working field setting).* Keeps video calls and the inference server usable.
+5. **How public do you want to be on Pirate Face?** Public / Low-profile / Private (section 6). *Default: Low-profile* (Anonymous on the leaderboard, hide transfer totals, hide name on rescues, keep the profile and verified badge). The per-torrent totals list is the one thing that names exactly which models (including uncensored ones) your account seeds.
+6. **Do you already have a handle and a Community torrent key?** *Default: claim with Hugging Face sign-in under your HF username* (instant verification and badge, FAQ handle-verification.a2), then generate the key; the bot stores it via the secret card.
+7. **Which torrent client?** *Default: qBittorrent 5.2.3 (Homebrew cask) with its Web UI locked to 127.0.0.1:8090.* pf 0.3.x needs qBittorrent for seeding existing files of listed models, per-file swarms, `--from-cache`, `--upgrade`, `index --add`; it is BitTorrent v2-capable, so the pad-file stall does not apply (V2_CLIENTS = (QBittorrent, Spill), seed/clients/__init__.py). Keep Transmission only if it already runs and the user wants no change.
+8. **Disk floor and recurring checks?** *Default: keep the template's disk rails (never less than Pirate Face's 20 GB floor, skill.md), and a 6-hourly heartbeat that only checks and reports (no automatic pickups) on an always-on Mac.*
+
+Also ask once (template rule) whether uncensored/abliterated models belong in what gets seeded or submitted, since seeding and submissions are attributable to the handle unless the privacy preset hides them.
+
+### 4. Recommendation matrix
+
+**Mode**
+
+| Situation | Recommend | Why |
+|---|---|---|
+| Laptop, metered or shared network | download only, `--no-upload` or a small `--max-upload-rate` | seeding needs the client running and the disk mounted |
+| Always-on Mac with models it already keeps | seed listed models + submit unlisted complete public ones | no extra disk; first listing earns points (√(GB/10)×3, once per variant) |
+| Big spare disk, wants to help rescues | Smart Seeding later, after #400/#401/#405 close; or `pf work` now (no disk; streams from HF through memory) | Smart Seeding is days old with open data-integrity bugs |
+| Gated or private HF repo | never seed or submit | pf 0.3.1 refuses ("a gate on Hugging Face is a gate here", seed/submit) |
+| License with terms (acceptFirst in /api/licenses) | only after the user reads and accepts that license | magnet is withheld until accepted; Pirate Face records the acceptance |
+
+**Client** (pf 0.3.1)
+
+| Client | Use when | Limits |
+|---|---|---|
+| **qBittorrent 5.2.3** (brew cask `qbittorrent`) | default for seeding on macOS | GUI app: must run in the logged-in session; Web UI must be turned on (bot writes the prefs before first launch, scripts/qbt_webui_prefs.py); default Web UI port 8080 clashes with mlx-lm/llama.cpp, so use 8090. `qbittorrent-nox` is not in Homebrew (formulae.brew.sh 404). |
+| Transmission 4.1.5 (brew `transmission-cli` + brew services) | already installed and only re-seeding torrents it holds, or downloading a listed model fresh into the seeds folder | not v2: hybrid pad files stall at 98-99% (field-measured), fix with scripts/mkpads.py; pf 0.3.x refuses `pf seed org/model FOLDER` with existing files unless qBittorrent is reachable; no per-file swarms. RPC binds 0.0.0.0 by default (Transmission 4.1.5 docs) - must be set to 127.0.0.1. |
+| spill (>= 0.8.4) | not yet | v2-capable and supported by pf, but pf's linked-file recheck only uses qBittorrent; installs through a curl-to-shell script (needs explicit approval). |
+
+**Network**
+
+| Option | Peers see | Inbound | Recommend when |
+|---|---|---|---|
+| Direct, router port forward of one fixed port | home IP | yes | user accepts IP visibility |
+| Residential proxy (outbound only) | proxy exit IP | no (field-measured: port closed, 0 peers, 0 upload) | download only |
+| VPN with port forwarding | VPN exit IP | yes, if forwarded port = client peer port | user wants home IP hidden and still seed. Proton VPN: all paid plans, P2P servers, random port that can change (protonvpn.com/support/port-forwarding). AirVPN: remote port forwarding per account (airvpn.org/faq/port_forwarding). Mullvad removed port forwarding (mullvad.net blog). Never call a VPN a guarantee of anonymity (seeder skill). |
+| Seedbox | seedbox IP | yes | user wants the Mac out of the swarm entirely; seed via RSS feed /api/feeds/new-torrents.xml, then `pf seed --update-trackers` there |
+
+**Privacy presets** (section 6 has the exact clicks)
+
+| Preset | Leaderboard | Profile visibility | Transfer totals | Rescue visibility |
+|---|---|---|---|---|
+| Public | Show my name | shown | shown | shown |
+| **Low-profile (default)** | Anonymous | shown | hidden | hidden (covered automatically by Anonymous) |
+| Private | Not listed (forced when the profile is hidden) | **hidden** | hidden | hidden |
+
+**Which models: seed vs submit vs skip** (scripts/check_listing.py decides)
+
+| check_listing verdict | Action |
 |---|---|
-| `pf download org/model` | Swarm first, Hugging Face for the rest, into the HF cache (`--local-dir DIR` for a folder). Flags include `--revision`, `--file PATH`, `--hf-first`, `--no-upload`, `--max-upload-rate MB/s`, `--max-download-rate MB/s`, `--no-dht`. No key, no torrent client needed. |
-| `pf download <magnet or infohash>` | DHT peers only: "no Pirate Face tracker, index or Hugging Face fallback, and the files are not checked against any listing" (`pf download --help`). |
-| `pf seed org/model [FOLDER]` | Seeds a listed model through Transmission or qBittorrent. If it is not listed yet, it downloads, submits and then seeds it. Needs the account key. |
-| `pf seed --hf-cache` | Offers to seed every complete model in the HF cache, asking about each one. |
-| `pf work` | "Clear the rescue queue": streams queued models from HF through memory, checks them and lists the torrent. Writes nothing to disk. Needs the key. |
-| `pf index [--sync]` | Shows or mirrors the cached magnet index. |
-| `pf find-model FILE` | Shows which listed models hold this file (sha256). |
-| `pf origin <path...>` | Shows where local files came from (`--index` for offline use). |
-| `pf dedupe [--apply]` | Finds duplicate HF cache blobs (dry run by default). |
-| `pf keep publish\|resolve` | Publishes or finds a model's magnet on the BitTorrent DHT by repo id (BEP 44). It "is a way to find a torrent, not proof of where it came from". |
+| SAME (listing revision = yours, hashes match HF) | `pf seed org/model FOLDER` (qBittorrent) |
+| STALE (other revision or hash differs) | `pf submit --repo org/model FOLDER` for your revision; never seed the old listing into your folder |
+| SUBSET/EXTRA (listing has files you lack) | seed only into a staging copy, or submit your subset (evidence says N of M files) |
+| not listed | `pf submit --dry-run`, show the user, then submit after the terms |
+| gated / private / acceptFirst not accepted | skip, tell the user why |
 
-Installing the package *into* a Python environment also hooks Hugging Face downloads there: "Anything that downloads through HF (transformers, diffusers, `hf download`) now pulls from the swarm." `PF_DISABLE=1` turns the hook off, and `PF_HF_FIRST=1` reverses the order (README). Terminal search without the CLI: `curl https://pirateface.co/s/qwen` prints name, size, seeds and magnet, one per line (site FAQ).
+### 5. Fully automated setup flow (the bot runs all of it)
 
-### Apple Silicon support
+Every step runs on the Mac via Shell with its machineId, inside the guard, after the user said yes to the plan. Stop and report on any guard abort.
 
-- PyPI `requires_dist` explicitly lists `sys_platform == "darwin" and platform_machine == "arm64"` for its native hasher (`resumablesha256==1.0`). The `libtorrent>=2.0` dependency has `macosx_15_0_arm64` wheels for CPython 3.12 and 3.13 (libtorrent 2.1.3 on PyPI).
-- Pirate Face's agent file gives a macOS torrent-client install: `brew install transmission-cli && brew services start transmission-cli`.
-- **UNVERIFIED:** an actual run on a Mac (not yet measured here), and whether macOS 14 or older gets a prebuilt libtorrent wheel (the wheels found are tagged macOS 15.0+). Verify with `uvx -p 3.13 --from pirateface==0.2.44 pf --version` on the Mac.
-- **Measured (Grok Bot's Linux box, not a Mac, Dec 10, 2026):** `pf download Qwen/Qwen2.5-0.5B-Instruct --file config.json --no-upload --local-dir /tmp/pftest` found the swarm listing ("9 files, 999.6 MB"), got no peer data for 60 s, then fetched the file from Hugging Face. Its SHA-256 `18e18afc...5d94ff45` matched the file served by HF `main`. The fallback works; swarm speed is UNVERIFIED.
+**Step 0 - freshness (always).** Fetch https://pypi.org/pypi/pirateface/json (`info.version`, upload times), `git ls-remote --tags https://github.com/pirateface/pirateface_cli`, README at the newest tag, https://pirateface.co/skill.md, /heartbeat.md, /skills/pirateface-community-seeding/SKILL.md, /downloads/pirate-face-seeder-skill.md, and search open issues (smart-seed, transmission, qbittorrent). If newer than 0.3.1: read the diff of README, seed/clients/, seed/command.py, config.py; update the pins below. If the live source disagrees with this skill, follow the source.
 
-### Network and privacy facts to tell the user first
+**Step 1 - preflight (read-only).** Copy scripts/pf_preflight.sh to the Mac and run it. It reports: arch, macOS, RAM; uv/pf/clients present; key and auth files (exists + mode only); what listens on 9091/8080/8090 and on which address; seeds folder volume, free space, world-readable .torrent count, symlink and pad counts; pmset sleep values; firewall state; public egress IP. Also run `networkQuality -s` for upload capacity (macOS built-in; UNVERIFIED flag set on older macOS: run `networkQuality -h`).
 
-- "Peers can see their public IP address" and seeding "uses disk and upload bandwidth" (Pirate Face `skill.md`). Never call a VPN a guarantee of anonymity (Pirate Face seeder skill).
-- `pf` listens on `0.0.0.0:0,[::]:0` by default (`PF_LISTEN`, `pirateface/config.py:14`). BitTorrent needs a reachable socket, so binding it to loopback would cut it off from peers. The loopback rule applies to the torrent client's **remote control**: keep Transmission RPC (`TR_HOST`, default `localhost:9091`) and the qBittorrent Web UI (`QBT_URL`, default `http://localhost:8080`) on localhost with a password, and "never expose it to the internet" (seeder skill).
-- **Port clash:** the qBittorrent Web UI default `8080` is also the mlx-lm and llama.cpp server default. On a Mac running either engine, use Transmission or move one of them, and check with `lsof -nP -iTCP:8080 -sTCP:LISTEN`.
-- Upload is uncapped while downloading unless you pass `--no-upload` (a byte per second, "libtorrent has no true zero") or `--max-upload-rate` (`pf download --help`). UPnP is off in v0.2.44 (`client/torrent/session.py:37`, `enable_upnp: False`). The README says "UPnP and NAT-PMP port mapping", and NAT-PMP is left at libtorrent's default. Treat port mapping as possible and do not change router or firewall settings without a yes.
-- The key: "Never print the key or send it anywhere but pirateface.co" (`skill.md`). Save it with `umask 077` to `~/.config/pirateface/key` (the CLI asks once and saves it). The bot never echoes, reads back or logs it (`local-inference-safety (Part: secret-hygiene)`).
+**Step 2 - install pf, pinned.** `uv tool install pirateface==0.3.1` (README install) and check `~/.local/bin/pf --version` prints `pf 0.3.1`. Never `pirateface@latest` (Pirate Face's own docs use it; the template pins). Do not install pirateface into an inference engine's Python: that turns on the HF download hook, which sends repo ids to pirateface.co and keeps seeding for the life of the process (issues #348, #349). If the user wants the hook, set PF_NO_RESCUE=1 and PF_MAX_UPLOAD_RATE or PF_NO_UPLOAD in that environment. Install scripts/pf-run to ~/.local/bin/pf-run (mode 700); it loads client credentials from 600 files and sets PF_NO_RESCUE=1.
 
-### Setup (only after the user says yes)
+**Step 3 - torrent client.**
+- qBittorrent (default): `brew install --cask qbittorrent` (ask first). Before the first launch run `python3 qbt_webui_prefs.py --peer-port <P> --up-kib <cap> --apply`: Web UI on 127.0.0.1:8090 with a random password saved to ~/.config/pirateface/qbt_auth (600), fixed peer port, LSD off. Then the user does the only GUI steps: open qBittorrent once, accept its legal notice, click **Allow** on the macOS "accept incoming network connections" prompt. Optional: System Settings > General > Login Items > add qBittorrent. The bot verifies a loopback Web API login (POST http://127.0.0.1:8090/api/v2/auth/login with the file's credentials, read silently; success body "Ok."; UNVERIFIED body text on 5.2.3) and reads /api/v2/transfer/info `connection_status` (connected / firewalled / disconnected, qBittorrent Web API docs).
+- Transmission (keep-only): settings.json under the daemon's config dir (e.g. /opt/homebrew/var/transmission on Homebrew installs) with the daemon stopped: `rpc_bind_address` "127.0.0.1", `rpc_authentication_required` true, `rpc_whitelist` "127.0.0.1", `peer_port` fixed, `peer_port_random_on_start` false, `port_forwarding_enabled` false unless the user approves UPnP/NAT-PMP, `speed_limit_up` + `speed_limit_up_enabled`, `lpd_enabled` false (keys from Transmission 4.1.5 docs/Editing-Configuration-Files.md, snake_case since 4.1.0). `rpc_password` may be written in plaintext while stopped; Transmission salts it on start. Credentials go in ~/.config/pirateface/tr_auth (600); `transmission-remote` needs `-ne` to read TR_AUTH (field fact).
 
-0. **Freshness:** `curl -s https://pypi.org/pypi/pirateface/json` (read `info.version`, `requires_python`) and `curl -s https://api.github.com/repos/pirateface/pirateface_cli/releases?per_page=5`. If newer than 0.2.44, read the release and README diff and use that version.
-1. **uv:** check `command -v uvx`. If it is missing, ask, then install as Pirate Face documents: `curl -LsSf https://astral.sh/uv/install.sh | sh` (or `brew install uv`).
-2. **Pinned, isolated run (recommended; nothing is installed into the engine's Python):**
-   `uvx -p 3.13 --from pirateface==0.2.44 pf --version` should print `pf 0.2.44`.
-   Pin record (PyPI, v0.2.44): wheel `pirateface-0.2.44-py3-none-any.whl` sha256 `fb24c33e69a7362f50a3004dea30e1705c51a699309eedbb91f0c1024cd1bbe5`; sdist sha256 `1da8dba6951ee401ccf91d2f02fedca50eae1bb11e6b9a708e7d64ea3efd4ef0`; git tag `v0.2.44` = commit `7a5d08364b563e8b6c31da83b826896f7bbab0bf`. Pirate Face's own docs use `pirateface@latest`; the template pins the version instead.
-   Persistent alternative (README): `uv tool install pirateface==0.2.44`. Install into an engine's environment (`uv pip install pirateface`) only if the user wants that environment's HF downloads to use the swarm. Say that `PF_DISABLE=1` turns the hook off.
-3. **Download through the gate.** Pirate Face is a transport, not a source: the repo must still pass the template's trusted-source list and card checks. Resolve the commit SHA first, then:
-   `uvx -p 3.13 --from pirateface==0.2.44 pf download <org/model> --revision <sha> --local-dir <staging>/<org>--<name> --no-upload`
-   (drop `--no-upload`, or use `--max-upload-rate <MB/s>`, only if the user agreed to share upload). Then run the full **download safety gate** (`local-inference-safety (Part: model-card-and-download)`: `verify_download.py` at its pinned hash, pickle, `trust_remote_code`, HF LFS SHA-256, safetensors/GGUF header) exactly as for `hf download`. Disk rails apply unchanged; Pirate Face's own floor ("leave at least 20 GB free") is looser than the template's, so the template's floor wins. `pf download` puts a `.cache/huggingface/` folder inside `--local-dir` (observed): leave it out of weight hashing and engine model dirs.
-4. **Never** feed a raw magnet or infohash to the engine path: those downloads "are not checked against any listing". For a **Rescued** model (HF source gone), step 4 of the gate cannot reach HF. Compare against the SHA-256 record on the Pirate Face model page instead (the site says these "do not establish current source availability"). Label the result "verified against Pirate Face's retained HF hash record, not live HF" and get the user's yes before loading. Take magnets only from a pirateface.co model page (seeder skill rule).
-5. **Optional seeding (give back):** only on request. Claim a handle at https://pirateface.co/claim, and the user puts the `pfct_` key in `~/.config/pirateface/key` themselves. Ask before installing the client: `brew install transmission-cli && brew services start transmission-cli`, RPC on localhost with a password (`TR_AUTH`, set by the user). Then run `pf seed <org/model>`. `pf seed` links files from `~/pirateface-seeds/<model>/files`: "Files are only read, never changed or uploaded" to Pirate Face. Use `-y` only after the user agreed to that exact action. An optional 6-hourly heartbeat (`https://pirateface.co/heartbeat.md`) runs only if the user wants it, as a routine they can pause.
+**Step 4 - account and key (human steps, bot writes the file).** Send:
+1. Open https://pirateface.co/api/auth/login?next=/claim (Hugging Face sign-in; or https://pirateface.co/api/auth/x/login?next=/claim for X).
+2. Claim the handle matching your HF username (verifies instantly and adds the badge). With an X-only claim, post the claim tweet text from skill.md from your own account.
+3. Open https://pirateface.co/settings#developer > **Community torrent key** > **Generate key**. It is shown once.
+4. Paste it into the secret card the bot shows (masked). The bot writes ~/.config/pirateface/key (dir 700, file 600) and confirms "key saved, mode 600" without echoing it. pf 0.3.0+ re-locks the file on every write.
+The **Seeding tracker** URL on the same page embeds an account key: never post it; the bot never prints it (redactor masks tracker.pirateface.co:PORT/<hex>).
 
-### How the bot uses it in the flow
+**Step 5 - privacy (human clicks).** Open https://pirateface.co/settings#privacy and apply the chosen preset:
+- Leaderboard > **Change** > Show my name / **Anonymous** / Not listed > Done.
+- Profile visibility > **Hide my profile** (Private preset only; this also forces Not listed and leaves you out of search, comments and public lists).
+- Transfer totals > **Hide totals**.
+- Rescue visibility > **Hide my name** (already covered when the leaderboard is Anonymous or Not listed).
+Public lists "can take a few minutes to update" (i18n). Bot verifies from a logged-out fetch of https://pirateface.co/api/catalog/accounts?q=<handle> and the profile page.
 
-- **Offer it (one line, never push) when:** the pick is large (roughly 20 GB+, where the template already asks before downloading), HF downloads stall or are rate-limited, the repo is gated, removed or at risk (a removed repo shows as Rescued), the user wants an offline-resilient copy, or the user asks how to give back. Check listing first: `curl -s https://pirateface.co/s/<words+joined+by+plus>`. If there is no line for the exact repo, say so and use `hf download`.
-- **Do not use it:** for a model with no listing (it just falls back to HF), on a metered or shared network, when the user has not accepted the IP-visibility note, or for anything the engine will load without the download safety gate.
-- **Verify it works:** (1) `pf --version` prints the pinned version. (2) The `pf download` output shows the `swarm` line, then per-file `swarm` or `hf` sources. (3) The download safety gate passes against live HF hashes (or the Rescued path above). (4) For seeding: the client shows 100%, a forced recheck passes, the torrent shows as seeding, and `shasum -a 256 -c SHA256SUMS` passes from the model folder (macOS's SHA-256 tool; the seeder skill says to use "the system's own SHA-256 tool"). (5) Record in the Model Inventory: transport `pirateface pf 0.2.44`, repo, revision, hashes, and which files came from the swarm vs HF.
+**Step 6 - choose models.** For each candidate: confirm license via /api/licenses (acceptFirst, requiredFile), gated/private status on HF, then run scripts/check_listing.py --repo --revision --folder. Present a table (model, size, verdict, action) and get a yes per model or "all".
 
-### Why set it up
+**Step 7 - seed, pad-safe.**
+- qBittorrent: `pf-run seed org/model FOLDER`. pf links the files into ~/pirateface-seeds/<model>/files, adds the torrent stopped, rechecks, and keeps it only at 100% (seed/command.py `_recheck_linked`); otherwise it clears the links and refuses. Use `-y` only after the user agreed to that exact model.
+- Transmission: never let it write into the library. Before adding, run scripts/mkpads.py (dry run, then --apply) on the .torrent against the staging folder, add the torrent paused, verify, then start. If any file is missing or differs, stage real copies in the seeds folder instead of symlinks.
+- Then run scripts/lock_seed_torrents.sh: pf writes seed .torrent files with the default umask and they contain the keyed tracker (#353).
+- Submissions: `pf-run submit --repo org/model FOLDER --dry-run` first (writes the output folder only), show the result, then the real submit. pf asks the submission terms (version 2026-09-18.2: redistribution rights, accuracy, review, privacy acknowledgment) - the user must accept them; `-y` only with that explicit OK. Answers: approved / pending / 422 fix / 409 already listed (follow agentPrompt, don't retry) / 429 limit 200 per hour (pf exits 75) / 503 HF down (community seeding skill).
 
-- **X: your models can't be taken away.** A model you rely on stays downloadable after it leaves Hugging Face, as long as peers seed it. `pf` also keeps working from its cached weekly index when pirateface.co is down.
-- **Y: every byte is still checked.** Files are verified against Hugging Face's own SHA-256 (or the torrent's piece hashes offline) and then go through this template's full download safety gate, so a P2P download is never trusted more than a direct one.
-- **Z: big downloads get easier, and you can give back.** Resumable, piece-verified downloads that use the swarm plus Hugging Face, with automatic fallback, plus `pf dedupe` for duplicate HF cache blobs and `pf origin` to see where local files came from. If you choose to, you can seed the models already on your Mac for others with no copying (`pf seed`).
+**Step 8 - verify (all must pass).** Client shows 100% and Seeding; a forced recheck passes; `shasum -a 256` of each weight matches the model page / HF at the pinned revision; no lasting tracker error; port reachability (Transmission `transmission-remote 127.0.0.1:9091 -ne -pt` reports "Port is open: Yes"; qBittorrent `connection_status` = connected); the library's weight hashes are unchanged (spot-check the largest shard); .torrent files are 600. Zero upload alone is normal when nobody needs data (heartbeat.md).
 
-### UNVERIFIED (do not state as fact)
+**Step 9 - always-on.** With the user's yes: keep the Mac awake on power (System Settings > Energy > "Prevent automatic sleeping when the display is off" on desktops; bot can read `pmset -g`, changing it needs approval); start the client at login; make sure the external drive mounts before the client starts (otherwise torrents error with missing files - heartbeat rechecks). Optional: exclude the seeds folder from Spotlight and Time Machine (UNVERIFIED benefit for symlink folders).
 
-Swarm download speed vs direct HF on a Mac; a real macOS run of v0.2.44; libtorrent wheels for macOS older than 15; ZK Inference pricing; whether NAT-PMP actually maps a port on the user's router; behavior of community ecosystem tools (LocalAI add-on, LocalMaxxing, FrostByte, OpenAgents), which the site says are maintained "independently".
+**Step 10 - optional heartbeat routine (only if asked).** Every 6 hours (Pirate Face heartbeat.md): resume stopped Pirate Face torrents, force-recheck errored ones and report (never re-download on its own), report seeding state. Step 2 of heartbeat.md (auto-pickup from /api/feeds/new-torrents.xml with `pf seed -y`) stays off unless the user explicitly enables it with a size cap. Tell the user how to pause it.
 
-### Sources (fetched Dec 10, 2026)
+### 6. Settings page reference (https://pirateface.co/settings, SettingsClient bundle and i18n, Dec 14)
 
-- Site and FAQ text: https://pirateface.co/ (strings from https://pirateface.co/i18n/en.cab09550.json), https://pirateface.co/how-it-works, https://pirateface.co/agents, https://pirateface.co/ecosystem
-- Agent files: https://pirateface.co/skill.md, https://pirateface.co/heartbeat.md, https://pirateface.co/downloads/pirate-face-seeder-skill.md
-- Stats: https://pirateface.co/api/stats/totals; search: https://pirateface.co/s/qwen
-- CLI: https://pypi.org/project/pirateface/ (v0.2.44), https://github.com/pirateface/pirateface_cli (README, releases, source at tag v0.2.44)
-- libtorrent wheels: https://pypi.org/project/libtorrent/ (2.1.3)
+Section order in the page: Handles, Privacy, Referrals, ZK Inference, Linked accounts, Developer, Notifications, Account. Each has an anchor (#handles, #privacy, #share, #balance, #connections, #developer, #notifications, #session).
+
+| Section | Field | What it does |
+|---|---|---|
+| Handles | your @handles, Primary, Make primary | the primary handle is the leaderboard name; one points total per account |
+| | Verify with HF | badge requires the matching HF username or org membership ("Read org membership") |
+| | Release handle | unverified handles only; points stay with the account |
+| | Claim another handle | pirateface.co/claim |
+| Privacy | Leaderboard: Show my name / Anonymous / Not listed | Anonymous: place and points without name ("Someone who already knows your total could still recognize you"). Anonymous and Not listed also remove you from the activity feed and rescue credits and take points off your profile. Saved via POST /api/account/leaderboard-hidden |
+| | Profile visibility: Hide my profile | "closes the page to everyone but you, takes your name off the leaderboard, and leaves it out of search, comments and public lists"; an author page with your name stays up without account details |
+| | Transfer totals: Hide totals | removes upload/download totals per torrent and over time |
+| | Rescue visibility: Hide my name | shows "Requested anonymously" on the rescue queue, tags and model pages |
+| Referrals | referral link (claim page or profile), share cards (Swarm/Stats/Member/Org, dark/light) | 50 points per new member who claims a handle, up to 10 |
+| ZK Inference | balance, Add funds (USDC on Base), wallet buttons, your API key | cloud inference credit; not torrent privacy |
+| Linked accounts | Hugging Face (Refresh access, org list, Claim the page), X, ModelScope, Disconnect | HF verifies handles; X proves a tweet claim; ModelScope only claims your own ModelScope name (no badge) |
+| Developer | Community torrent key: Generate / Copy / Replace / Revoke | for POST /api/community-torrents; "same checks and 200-per-hour limit"; "No key is needed to download or seed"; shown once. pf uses it for seed, submit, work, restore |
+| | Seeding tracker (Copy tracker URL) | keyed announce URL so seeding counts; "tied to your account: do not post it publicly" |
+| Notifications | email, Notify me / Unsubscribe | topics model_releases, product_releases, community_benefits |
+| Account | Log out | ends the browser session only |
+| | Delete account | removes name, picture, email, linked accounts, API keys, public profile; keeps torrents, checksums, points, seeding totals, license acceptances, comments as "Deleted member"; verified handles stay reserved; optional comment erase |
+
+### 7. Privacy reference
+
+- **Peers and trackers always see the client's public IP** (Pirate Face privacy page "Third parties"; seeding guide). Only a VPN with port forwarding or a seedbox changes which IP they see.
+- **Public even with every toggle on** (field-measured Dec 12-13 with the old toggles; re-verify for Hide my profile): the handle in URLs of submitted models, linked X/HF names on the profile unless the profile is hidden, avatar, member number and join date, models submitted (/api/catalog/accounts?q=HANDLE returns handle, kind, model count, avatar URL - checked Dec 14). Toggles apply to live surfaces, not to external caches, search engines, or the X claim tweet.
+- **Smart Seeding is visible:** /api/smart-seed/live lists each node's display name, handle, pledged bytes and active models/files (fetched Dec 14). UNVERIFIED whether Anonymous / hidden profile masks it (the Seed Fleet page has an "Anonymous" label, i18n rescue.fleetLiveAnonymous); check with a logged-out fetch after enabling.
+- **What pf sends:** with the hook installed, each model download asks /api/torrents?repo= and, if unlisted, auto-sends a rescue request (off with PF_NO_RESCUE=1). pf origin and find-model send file hashes. The heartbeat of Smart Seeding sends pledged bytes and file roots (and the key if saved).
+- **What Pirate Face stores** (privacy page): server logs with IP/user agent "retained briefly", handle claims, optional email, comments, submission evidence and moderation history; deletion keeps history under a keyed fingerprint.
+- **Secrets on disk:** ~/.config/pirateface/key (600), tr_auth/qbt_auth (600), and every seed .torrent (keyed tracker; lock to 600). `pf restore` uploads .torrent files after a prompt (0.3.0+); UNVERIFIED whether it strips the keyed tracker first - read seed/restore source at the pinned tag before restoring.
+- **Legal:** Terms (last updated Sep 18, 2026): seeders "are responsible for having the necessary redistribution rights"; submitters confirm rights and accuracy and indemnify Pirate Face. Gated/private HF repos are refused by pf 0.3.1; acceptFirst licenses need per-account acceptance, which Pirate Face records.
+
+### 8. Troubleshooting
+
+| Symptom | Cause (source) | Fix the bot applies |
+|---|---|---|
+| Transmission torrent stuck at 98-99% Idle | Pirate Face hybrid torrents include BEP 47 pad files (.pad/<n>-<len>, seed/hybrid.py); Transmission 4.1.5 treats them as wanted files (field-measured Dec 13) | stop torrent, scripts/mkpads.py --apply on the seeds staging folder only, verify, start; or move that torrent to qBittorrent |
+| Transmission wrote into a real weight shard | links in the seeds folder point at the library; a missing piece is written through the link (field-measured; issue #352) | stop it, re-hash the shard against HF; going forward use qBittorrent (pf 0.3.0 rechecks before seeding) or staged copies |
+| "qBittorrent is not reachable; pf cannot verify the linked files without it" | pf 0.3.0+ needs qBittorrent to recheck existing files of a listed model | install/configure qBittorrent (Step 3) |
+| Port closed / 0 peers / 0 upload | no inbound path (residential proxy, CGNAT, router) | fixed peer port + router forward, or VPN port forwarding, or seedbox; re-test |
+| Tracker "not authorized" | seen in the field for listings still pending review (UNVERIFIED cause; the tracker "only serves listed models", pf seed --help) | wait for approval; check /api/torrents?repo= status |
+| "already awaiting review or listed" / 409 | duplicate submission | don't retry; follow agentPrompt; seed the listed torrent if check_listing says SAME |
+| Listing revision differs from your copy | stale listing (field lesson) | check_listing.py STALE: pf submit your revision; never seed the old listing into your folder |
+| Listing has extra files (e.g. encoding/*.py) | listing made from a fuller copy | fetch them at the pinned revision into the seeds folder only, never execute; or submit your subset |
+| "accept the license terms" | acceptFirst license | show the terms link from /api/torrents?repo=; proceed only on the user's yes |
+| "… is gated/private on Hugging Face; refusing" | pf 0.3.1 gate check | skip |
+| 429 / exit 75 | 200 accepted submissions per hour | wait; don't retry |
+| Smart Seeding seeds nothing after restart | open bug #405 | don't use Smart Seeding until fixed |
+| Site API 502 | Pirate Face outage (seen Dec 14 ~12:40 PM CST on several /api endpoints) | pf falls back to the weekly index in $PF_CACHE/index/shards; retry later |
+
+### 9. Best practices
+
+1. Pin pf (0.3.1 today) with uv tool; never @latest; never install into an engine env without PF_NO_RESCUE and an upload cap.
+2. Remote control on loopback only, with a password (Transmission RPC 127.0.0.1:9091; qBittorrent Web UI 127.0.0.1:8090). Peer port fixed and forwarded only when the user agreed.
+3. Never let a torrent client write into the model library: qBittorrent with pf's recheck, or pads + staged copies for Transmission.
+4. Check listing vs your revision before every seed (check_listing.py).
+5. Keep disk rails; Pirate Face's own floor is 20 GB free.
+6. Lock secrets: key, auth files and seed .torrent files mode 600; never print the key or the tracker URL; secrets only via the secret card.
+7. Default upload cap, LSD off; leave DHT on for discovery unless privacy needs PF_NO_DHT (then peers come only from trackers and web seeds).
+8. Report in plain language with a pass/fail checklist (the user is an approver, not a terminal user).
+
+### 10. UNVERIFIED (do not state as fact)
+
+- qBittorrent on macOS: ini file name (~/.config/qBittorrent/qBittorrent.ini) and that @ByteArray(...) PBKDF2 written by qbt_webui_prefs.py logs in on 5.2.3. Verify: after one launch, `ls ~/.config/qBittorrent/`, then a loopback login to /api/v2/auth/login.
+- Whether Transmission 4.1.5's BEP 47 behavior also hits torrents added from a plain magnet (measured only for pf-added .torrents on a test Mac).
+- Cause of tracker "not authorized" on pending listings. Verify: /api/torrents?repo=<repo> status vs a fresh announce after approval.
+- Whether "Hide my profile" / Anonymous hides a node on /api/smart-seed/live. Verify: logged-out fetch after toggling.
+- Whether `pf restore` strips the keyed tracker before upload. Verify: read src/pirateface/restore.py at the pinned tag.
+- Points per download ("{points} per download of a 10 GB model, shared") - value not in the bundle. Verify: https://pirateface.co/how-it-works#points rendered.
+- networkQuality flags on the user's macOS version. Verify: `networkQuality -h`.
+- Swarm speed vs direct HF on a Mac; libtorrent wheel availability for macOS older than 15.
+- A real pf 0.3.1 run on a Mac (only run on the Linux box, help output only).
+
+### 11. Sources (fetched Dec 14, 2026, CST)
+
+- PyPI JSON https://pypi.org/pypi/pirateface/json (versions, upload times, hashes, requires_dist); pf 0.3.1 and 0.2.45 --help for every subcommand (run in venvs on the box, no key).
+- GitHub https://github.com/pirateface/pirateface_cli at v0.3.1 (rev:7b5c814cdb1cadad829eb2f97d4c2ac52bb46dc0): README.md, docs/PACKING_SPEC.md, src/pirateface/{config.py, client/torrent/session.py, seed/command.py, seed/clients/*, seed/hybrid.py, seed/user.py, fleet/*}; git log since Dec 6; issues #348, #349, #352, #353, #387, #400-#410.
+- Site: https://pirateface.co/ (index-BjSFxcVz.js, SettingsClient-DB71e_jh.js, FleetPage-Bh5QGHuZ.js), i18n https://pirateface.co/i18n/en.1b3a2447.json, /terms, /privacy, /changelog, /articles/practical-guide-to-seeding-ai-models.
+- Agent files: https://pirateface.co/skill.md, /heartbeat.md, /downloads/pirate-face-seeder-skill.md, /skills/pirateface-community-seeding/SKILL.md.
+- API: /api/stats/totals, /api/torrents?repo=, /api/licenses, /api/catalog/accounts?q=, /api/smart-seed/live, /api/feeds/new-torrents.xml; /robots.txt.
+- The settings page PDF exported Dec 11, 2026 (3:18 PM CST) for the pre-change layout.
+- qBittorrent release-5.2.3 source (preferences.cpp, sessionimpl.cpp, utils/password.cpp); qBittorrent wiki FAQ (settings paths) and WebUI API (qBittorrent 5.0) doc; Homebrew cask qbittorrent 5.2.3; formula transmission-cli 4.1.5; Transmission 4.1.5 docs/Editing-Configuration-Files.md.
+- Proton VPN https://protonvpn.com/support/port-forwarding; AirVPN https://airvpn.org/faq/port_forwarding/; Mullvad https://mullvad.net/en/blog/removing-the-support-for-forwarded-ports (search result title; page not fetched).
+- Field: a test Mac, Dec 11-13 (Transmission 4.1.5, pf 0.2.45, residential proxy).
+
+### Shipped helpers (scripts/)
+
+| File | What it does | Safety |
+|---|---|---|
+| pf_preflight.sh | read-only Mac readiness report | prints names, modes, ports, sizes only; guard embedded |
+| check_listing.py | listing vs HF vs local copy -> SAME/STALE/SUBSET/UNKNOWN | public APIs only, sends no token |
+| mkpads.py | sparse BEP 47 pad files for Transmission | dry run default; only inside the seeds root; never follows symlinks; tested Dec 14 on a libtorrent hybrid torrent (3 pads created, 0 blocks used, libtorrent recheck 100%) |
+| lock_seed_torrents.sh | chmod 700 seeds dir, 600 seed .torrent files | permission bits only |
+| qbt_webui_prefs.py | qBittorrent Web UI on 127.0.0.1:8090 with PBKDF2 password, fixed peer port, LSD off | refuses while qBittorrent runs; backup first; password never shown (PBKDF2 round-trip tested) |
+| pf-run | pinned pf with credentials from 600 files, PF_NO_RESCUE=1 | never echoes, no xtrace |
