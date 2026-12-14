@@ -2,6 +2,41 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-14 · weekly refresh
+
+Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API (stars, last push, archived flag, license) and `releases/latest` redirect for every GitHub repo in the lists; Hugging Face API (`author=` filter, case-sensitive, newest 8) for every HF org/author; X user lookup for all 47 watch-list handles plus 11 new ones; X recent-week searches (Apple Silicon/MLX releases, uncensored/abliteration, quantization/MTP/DFlash) and recent posts of @jundotkim, @Darkolorin, @Prince_Canuma, @ddalcu, @rapidmlx, @elder_plinius. VERIFIED = existence, activity and bio/description re-fetched this run; rows with no fetchable link this run were downgraded to UNVERIFIED ("not re-checked this run"). Vendor and author speed/quality numbers stay vendor-run and were not re-measured.
+
+| List | File in latest/ | Entries | VERIFIED | UNVERIFIED | ARCHIVED | NOT FOUND |
+|---|---|---|---|---|---|---|
+| Category 1: inference engines, kernels, servers | [latest/inference-engines.md](latest/inference-engines.md) | 50 | 40 | 10 | 0 | 0 |
+| Category 2: uncensored / abliteration | [latest/uncensored-abliteration.md](latest/uncensored-abliteration.md) | 50 | 37 | 12 | 1 | 0 |
+| Category 3: model makers, quantizers, MLX community | [latest/model-engineering-quantizers.md](latest/model-engineering-quantizers.md) | 50 | 45 | 5 | 0 | 0 |
+| All rows, machine-readable | [latest/ecosystem.csv](latest/ecosystem.csv) | 150 | 122 | 27 | 1 | 0 |
+| Watch list | [latest/watch-list.md](latest/watch-list.md) | 34 X handles (+8), 19 GitHub repos (+5), 29 HF orgs (+5) | n/a | n/a | n/a | n/a |
+
+**Category 1: inference engines, kernels, servers**
+- New in: oxil (@zach0028_) (#33, VERIFIED), Qwegn (@bangkokru) (#34, VERIFIED), nanoattention (@rachpradhan) (#35, VERIFIED), MonoKernel (deeflect) (#36, VERIFIED), WSQ plugin for MLX-Serve (@thelogicalgate) (#43, UNVERIFIED).
+- Dropped out of top 50 (stay in pool): @natolambert (was #50, UNVERIFIED), @turboderp_ (was #49, UNVERIFIED), @_philschmid (was #48, UNVERIFIED), @VikParuchuri (was #47, UNVERIFIED), @mervenoyann (was #45, UNVERIFIED).
+- Biggest rank changes (old -> new; most are +1..+5 shifts from new inserts above them): @TeksEdge 39 -> 44, @bleysg 40 -> 45, @haider1 41 -> 46, @HessianFree 42 -> 47, @SteveSTechMan 43 -> 48, @u1tra_instinct 44 -> 49.
+
+**Category 2: uncensored / abliteration**
+- New in: Malibu (@malibuonbase / @_aug11_) (#40, UNVERIFIED), mlx-community Heretic builds (Qwen4-35B-A3B-Heretic-V2) (#41, VERIFIED).
+- Dropped out of top 50 (stay in pool): cognitivecomputations / Dolphin (was #23, NOT FOUND), @fabien_elharrar (was #48, UNVERIFIED).
+- Biggest rank changes (old -> new; most are +1..+5 shifts from new inserts above them): Vinay-Umrethe/heretic 49 -> 9, Heretic (p-e-w) 9 -> 23, FailSpy/abliterator 10 -> 20, bydlosoft 40 -> 42, peterclift 41 -> 43, eralbania2024 42 -> 44.
+
+**Category 3: model makers, quantizers, MLX community**
+- New in: ACE-Music V1 Flash (ACE-Music) (#27, VERIFIED), cguldogan (MLX converter, ACE-Music / Transcribe) (#28, VERIFIED), Jundot (oQ / oQh quants) (#30, VERIFIED), rapid-mlx (HF org) (#31, VERIFIED), ukisai (Swift-Qwen4 builds) (#32, VERIFIED), inferencerlabs (MLX Q-series) (#33, VERIFIED), thelogicalgate (WSQ quants, Swift-Qwen4) (#49, UNVERIFIED).
+- Dropped out of top 50 (stay in pool): DiffuCoder (was #48, UNVERIFIED), SongGeneration (was #47, UNVERIFIED), ACE-Step (was #46, UNVERIFIED), LongCat (Meituan) (was #45, UNVERIFIED), Olmo (Ai2) (was #39, UNVERIFIED), Phi (Microsoft) (was #38, UNVERIFIED), Maple (was #34, UNVERIFIED).
+- Biggest rank changes (old -> new; most are +1..+5 shifts from new inserts above them): nemotron-mlx (rachittshah) 28 -> 42, ale-che 29 -> 34, lmstudio-community 30 -> 35, ggml-org 31 -> 36, Recursive / Flint 32 -> 37, Bonsai ternary (Prism ML) 33 -> 38.
+
+**Other notable changes**
+- Heretic (p-e-w/heretic) is now ARCHIVED on GitHub (47.1k stars, last push 2026-11-28, final tag v2.1.0): moved down; the live continuation Vinay-Umrethe/heretic (1.1k stars, pushed 2026-12-13) moved up to #9. cognitivecomputations HF org lists 0 models now: NOT FOUND, dropped from the table.
+- Stale GitHub projects (last push before 2026-08-16: FailSpy/abliterator, rachittshah/nemotron-mlx) moved down 10 places.
+- oMLX 0.8.6rc2 (2026-12-14) introduces the oQh quantization (author claim: up to 78% lower KL than oQe at the same size); newest GitHub tags re-fetched this run (e.g. mlx-serve v26.12.4, uzu 0.7.14, mlx v0.32.5, Ollama v0.40.22, MTPLX v3.0.1) are recorded in each row's evidence.
+- Safety flags: thelogicalgate WSQ (closed-source .dylib plugin, pickle-type file in HF repo) kept UNVERIFIED and low; ukisai and mlx-community Heretic V2 repos ship .py files, so trust_remote_code must stay off.
+- **Watch list:** 8 new X handles (@zach0028_, @bangkokru, @rachpradhan, @TheDavidTai, @thelogicalgate, @cguldogan, @_aug11_, @vanchYe), 5 GitHub repos, 5 HF orgs added. `Beamsters1`, `johnnyasantos`, `TedCai233` (HF authors named in X posts) returned no models: NOT FOUND, pool only.
+- **Pool:** 162 -> 179 candidates (17 new, first_seen 2026-12-14); pool only grows.
+
 ## 2026-12-10 · skills/: four UNVERIFIED items checked against source
 
 Research on the box from shallow clones at pinned tags (source reads plus measured runs); full notes are kept outside this repo. Checked versions: LM Studio app 0.4.31 build 1 (closed source; lms CLI f2451dc, lmstudio-js 27b3c19, docs 8c7159b), vllm-metal v0.34.0 (pins vLLM v0.34.0), SGLang v1.0.0, mlx-lm v0.32.2, mlx-vlm v0.8.4, oMLX v0.8.6rc1, exo v1.0.71 (fd707de) and main a60b956.
