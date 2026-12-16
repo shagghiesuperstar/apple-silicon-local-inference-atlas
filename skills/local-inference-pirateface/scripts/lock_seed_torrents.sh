@@ -1,6 +1,6 @@
 #!/bin/zsh
 # lock_seed_torrents.sh: make Pirate Face seed .torrent files owner-only.
-# Why: pf 0.3.1 writes ~/pirateface-seeds/<model>/<name>.torrent with the default umask (atomic.write_bytes, mode=None),
+# Why: pf 0.3.1 to 0.3.3 (seed/command.py:285 at v0.3.3) writes ~/pirateface-seeds/<model>/<name>.torrent with the default umask (atomic.write_bytes, mode=None),
 # and those files carry the account's keyed seeding tracker URL (issue #353). Anyone who can read them can make
 # their seeding count as yours. This only changes permission bits; it never reads, prints or moves the files.
 # Usage: zsh lock_seed_torrents.sh [SEEDS_DIR]
