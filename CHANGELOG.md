@@ -2,6 +2,11 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-15 · skills/: synced from the live bot
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): new field lesson of 2026-12-15 (adapter-only LoRA releases such as PQ4A, checking MLX architecture support before defaulting to it, the Psionic v0.4.1 darwin-arm64 sidecar and its real server flags, README flags drifting from source, release assets ahead of HF main).
+- The other Parts were compared with the live skills and have no content changes. No ranked list changed.
+
 ## 2026-12-14 · skills/: synced from the live bot
 
 - [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md) rebuilt for Pirate Face `pf` 0.3.1 (was 0.2.44): qBittorrent required to seed existing files since 0.3.0, Smart Seeding and the Seed Fleet page, intake questions, recommendation matrix, fully automated setup flow, settings page and privacy presets, troubleshooting. Owner-specific details replaced with generic wording.
