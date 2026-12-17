@@ -2,6 +2,11 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-16 · skills/: engines-and-settings field lesson (Anemll Forge)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): new field lesson on app-bundled engines with built-in downloaders (Anemll Forge, Qwen4-35B-A3B): pin by branch commit (01eb6cf) rather than a tag, pre-stage the pinned HF revision instead of the app's unpinned `main` downloader, read the per-chip HardwareProfile in source, embedded OpenAI server facts from source (port 8081, 127.0.0.1 unless Allow LAN, no auth, sampling UNVERIFIED), peak vs sustained decode, and a quality A/B of the IQ2_S build against an 8-bit oMLX build.
+- Other skills and helper scripts were compared and have no content changes. No ranked list changed.
+
 ## 2026-12-15 · skills/: Pirate Face pf 0.3.3
 
 - [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md) updated for Pirate Face `pf` 0.3.3 (was 0.3.1): new pins (`uv tool install pirateface==0.3.3`, tag v0.3.3), the 0.3.2 torrent naming (`<org>--<repo>@<commit_12>`) and 0.3.3 change rows, `--accept-terms TERMS_ID` for terms-gated listings on `pf download` and `pf seed` (setup step 6, recommendation matrix, troubleshooting), `pf seed` never removing a torrent qBittorrent already had (fix for #403) with two troubleshooting rows, the key now sent as a Bearer header on pirateface.co lookups, `pf restore` stripping the private tracker (resolved from source), Step 0 re-checking releases newer than 0.3.3, and the refreshed open/closed issue list. Smart Seeding stays "not yet": #401, #402, #406 and #407 are fixed, but #400, #405 and #419 are open. The 0.3.3 `--accept-terms` flow and the #403 fix are not yet run on a Mac (UNVERIFIED).
