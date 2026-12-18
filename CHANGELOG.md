@@ -2,6 +2,11 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-17 · skills/: engines-and-settings mlx-lm layout and per-folder model_type check
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): updated the 2026-12-12 dev-commit/fork field lesson with the new `mlx-lm` package layout (PR #2082, verified at main `bd0c171`: architectures under `mlx_lm/models/<pkg>/`, lookup moved to `mlx_lm/models/__init__.py` `model_package(config)`, old `mlx_lm/models/<name>.py` raw URLs 404) and a rule to verify each MLX folder's own `config.json` `model_type` rather than assuming a sibling folder's tag (citing `joshuaswarren/SelfForge-35B` @ `64f1593d`).
+- Other skills and helper scripts were compared and have no content changes. No ranked list changed.
+
 ## 2026-12-16 · skills/: engines-and-settings field lesson (Anemll Forge)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): new field lesson on app-bundled engines with built-in downloaders (Anemll Forge, Qwen4-35B-A3B): pin by branch commit (01eb6cf) rather than a tag, pre-stage the pinned HF revision instead of the app's unpinned `main` downloader, read the per-chip HardwareProfile in source, embedded OpenAI server facts from source (port 8081, 127.0.0.1 unless Allow LAN, no auth, sampling UNVERIFIED), peak vs sustained decode, and a quality A/B of the IQ2_S build against an 8-bit oMLX build.
