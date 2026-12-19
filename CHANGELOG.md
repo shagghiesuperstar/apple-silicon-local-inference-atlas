@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-18 · skills/: Pirate Face pf 0.3.6
+
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): updated from pf 0.3.3 to pf 0.3.6 (tag v0.3.6, commit d4980a47, PyPI Dec 18, 9:32 AM CT). Adds 0.3.4 `pf seed --dual-seed` (v1.1 twins hardlinked alongside v1.0 torrents, #422), 0.3.5 dual-seed batching (`--limit`, `--max-ram-gb`, #430), and 0.3.6 `pf status`, the stale-torrent warning on `pf download` and `pf seed` (#452), per-file swarm first for v2 files (#428), credential skip patterns `.ppk .p12 .pfx .kdbx` (#443), NAT-PMP disabled (#468), and `--no-upload` / `PF_NO_UPLOAD=1` capping swarm uploads at 1 byte/s, not zero. Smart Seeding: #400 and #405 fixed in 0.3.5, #438 and #471 fixed in 0.3.6, but #419 and #426 are still open, so it stays "wait"; open issues #449, #467 and #431 noted. Step 0 now re-checks anything newer than 0.3.6, the pinned install is `pirateface==0.3.6`, the Step 7 umask note cites seed/command.py:289 at v0.3.6, and the UNVERIFIED list notes that no Mac run of 0.3.4-0.3.6 exists yet. Existing redactions kept.
+- [skills/local-inference-pirateface/scripts/lock_seed_torrents.sh](skills/local-inference-pirateface/scripts/lock_seed_torrents.sh): comment notes that pf 0.3.1 to 0.3.6 (seed/command.py:289 at v0.3.6) still writes seed .torrent files with the default umask. Script logic unchanged.
+- [skills/README.md](skills/README.md): Pirate Face version notes updated to pf 0.3.6.
+- Other skills and helper scripts have no content changes. No ranked list changed.
+
 ## 2026-12-18 · skills/: engines-and-settings field lesson (Mistral 5 Nano / NemoChonk)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): new field lesson on the Mistral 5 Nano (NemoChonk) day-one MLX format split across engines — flat `nemochonk` community checkpoints (`sh0wie/NemoChonk-Nano-95B-A7B-Preview-Q6-MXFP4-MTP-MLX`) vs oMLX v0.8.6 (`3fa9e6ef`) registering only VLM-wrapped `mistral_large5`, checking whether open `mlx-lm` PR #2203 (`dsif2012/mlx-lm` @ `80cb13a8`) strips `mtp.*` weights and handles `tekken.json` without `tokenizer_config.json`, NemoChonk hybrid DSA/GDP KV cache math (8 KiB/token bf16 = 1.00 GiB at 128K, leave KV quant off on 128 GB Macs), and trunk-only quantization for native-MXFP4 MoEs.

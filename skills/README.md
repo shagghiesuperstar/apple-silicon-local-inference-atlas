@@ -1,6 +1,6 @@
 # skills/: full reference Parts for the Local Inference Optimizer Grok Bot template
 
-These are the full reference Parts the Grok Bot template fetches at runtime (with `curl`, from the raw URLs under `main/skills/`). Last verified 2026-12-10; skills synced from the live bot on 2026-12-14 (Pirate Face pf 0.3.1; pf 0.3.3 on 2026-12-15, oMLX 0.8.6rc2, MTPLX 3.0.0).
+These are the full reference Parts the Grok Bot template fetches at runtime (with `curl`, from the raw URLs under `main/skills/`). Last verified 2026-12-10; skills synced from the live bot on 2026-12-14 (Pirate Face pf 0.3.1; pf 0.3.3 on 2026-12-15; pf 0.3.6 on 2026-12-18; oMLX 0.8.6rc2, MTPLX 3.0.0).
 
 The template's four inline skills (getting-started, safety, setup, run) keep only the rules, gates and config-file maps. Long text, code, FAQs and examples live here. If a fetch fails, the bot uses its inline rules and says the reference was unavailable.
 
@@ -11,8 +11,8 @@ The template's four inline skills (getting-started, safety, setup, run) keep onl
 | [local-inference-run.md](local-inference-run.md) | `local-inference-benchmarks`, `local-inference-health-and-fixes`, `local-inference-harnesses`, `local-inference-updates-and-dashboard` |
 | [local-inference-engines-and-settings.md](local-inference-engines-and-settings.md) | standalone copy of the engines-and-settings Part (config file map for every engine) |
 | [local-inference-multi-mac-cluster.md](local-inference-multi-mac-cluster.md) | standalone copy of the multi-mac-cluster Part (exo) |
-| [local-inference-pirateface.md](local-inference-pirateface.md) | standalone Pirate Face Part: P2P model downloads and seeding (pf 0.3.3), Smart Seeding / Seed Fleet, settings and privacy, troubleshooting |
-| [local-inference-pirateface/scripts/](local-inference-pirateface/scripts/) | the six helper scripts the Pirate Face Part refers to as `scripts/...` (pf_preflight.sh, check_listing.py, mkpads.py, lock_seed_torrents.sh, qbt_webui_prefs.py, pf-run); not hash-pinned |
+| [local-inference-pirateface.md](local-inference-pirateface.md) | standalone Pirate Face Part: P2P model downloads and seeding (pf 0.3.6: `pf seed --dual-seed`, `pf status`, stale-torrent warning, per-file swarm first for v2 files), Smart Seeding / Seed Fleet (still wait: #419 and #426 open), settings and privacy, troubleshooting |
+| [local-inference-pirateface/scripts/](local-inference-pirateface/scripts/) | the six helper scripts the Pirate Face Part refers to as `scripts/...` (pf_preflight.sh, check_listing.py, mkpads.py, lock_seed_torrents.sh, qbt_webui_prefs.py, pf-run); not hash-pinned. lock_seed_torrents.sh comment notes that pf 0.3.6 still writes seed .torrent files with the default umask |
 | [verify_download.py](verify_download.py) | download safety gate script; the template pins its SHA-256 `a6331ac655a32706e7d23a1a3fe18605d5893fefebbb52987a5f0c54c5ea1059` |
 | [omlx_budget.py](omlx_budget.py) | memory plan script; the template pins its SHA-256 `e89f75c3f111cec365870acc0c51ba375fbd6e7b325be6fec42d8c8f34d3fc54` |
 
