@@ -2,6 +2,10 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-18 · skills/: engines-and-settings field lesson (Mistral 5 Nano / NemoChonk)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): new field lesson on the Mistral 5 Nano (NemoChonk) day-one MLX format split across engines — flat `nemochonk` community checkpoints (`sh0wie/NemoChonk-Nano-95B-A7B-Preview-Q6-MXFP4-MTP-MLX`) vs oMLX v0.8.6 (`3fa9e6ef`) registering only VLM-wrapped `mistral_large5`, checking whether open `mlx-lm` PR #2203 (`dsif2012/mlx-lm` @ `80cb13a8`) strips `mtp.*` weights and handles `tekken.json` without `tokenizer_config.json`, NemoChonk hybrid DSA/GDP KV cache math (8 KiB/token bf16 = 1.00 GiB at 128K, leave KV quant off on 128 GB Macs), and trunk-only quantization for native-MXFP4 MoEs.
+- Other skills and helper scripts were compared and have no content changes. No ranked list changed.
 ## 2026-12-17 · skills/: engines-and-settings mlx-lm layout and per-folder model_type check
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md): updated the 2026-12-12 dev-commit/fork field lesson with the new `mlx-lm` package layout (PR #2082, verified at main `bd0c171`: architectures under `mlx_lm/models/<pkg>/`, lookup moved to `mlx_lm/models/__init__.py` `model_package(config)`, old `mlx_lm/models/<name>.py` raw URLs 404) and a rule to verify each MLX folder's own `config.json` `model_type` rather than assuming a sibling folder's tag (citing `joshuaswarren/SelfForge-35B` @ `64f1593d`).
