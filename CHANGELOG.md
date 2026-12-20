@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-19 · skills/: engines-and-settings release refresh and Muse Glimmer 1.5 field lesson
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-19): oMLX **v0.8.7** (hotfix superseding v0.8.6; new `tls` section, `skip_vision_encoder`, and 2026-12-18 security advisories GHSA-fg8r-qhxx-w47c, GHSA-9gf4-gpm8-3532, GHSA-xw6q-hg94-xgmf, GHSA-xgxq-jm3c-49h9, GHSA-j869-9622-w8wg), MLX **v0.33.0** (macOS 15+ / Python 3.11+ wheels only; pin `mlx<0.33` on macOS 14), mlx-vlm **v0.8.5**, llama.cpp **b13526** (new disk prompt cache and MoE/KV flags), Ollama **v0.40.25** (MLX conversation disk cache env vars since v0.40.22), mlx-serve **v26.12.6** (`ds4` engine retired, `--strict-model-ids`, `stream_experts`, `--glp`, NemoChonk OOM fix), vllm-metal **v0.35.0** (drops vLLM 0.34.0 compatibility), and MTPLX **v3.1.0** (`--no-chat-model`, `--repair-file`, strict vision preflight).
+  - Added 2026-12-19 field lesson on Meta's Muse Glimmer 1.5 30B (`muse_glimmer`) on MLX: native `mlx-vlm==0.8.5` support and caveats (`DEFAULT_SERVER_HOST=0.0.0.0`, ignored `use_ij_pos_encoding`), hybrid SWA KV cache math (13 KiB/token bf16; 1.70 GiB at 128K, 13.08 GiB at 1M), card sampling/reasoning defaults, and verifying "Uncensored" claims against the model card.
+- Other skills and helper scripts were compared and have no content changes. No ranked list changed.
+
 ## 2026-12-18 · skills/: Pirate Face pf 0.3.6
 
 - [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): updated from pf 0.3.3 to pf 0.3.6 (tag v0.3.6, commit d4980a47, PyPI Dec 18, 9:32 AM CT). Adds 0.3.4 `pf seed --dual-seed` (v1.1 twins hardlinked alongside v1.0 torrents, #422), 0.3.5 dual-seed batching (`--limit`, `--max-ram-gb`, #430), and 0.3.6 `pf status`, the stale-torrent warning on `pf download` and `pf seed` (#452), per-file swarm first for v2 files (#428), credential skip patterns `.ppk .p12 .pfx .kdbx` (#443), NAT-PMP disabled (#468), and `--no-upload` / `PF_NO_UPLOAD=1` capping swarm uploads at 1 byte/s, not zero. Smart Seeding: #400 and #405 fixed in 0.3.5, #438 and #471 fixed in 0.3.6, but #419 and #426 are still open, so it stays "wait"; open issues #449, #467 and #431 noted. Step 0 now re-checks anything newer than 0.3.6, the pinned install is `pirateface==0.3.6`, the Step 7 umask note cites seed/command.py:289 at v0.3.6, and the UNVERIFIED list notes that no Mac run of 0.3.4-0.3.6 exists yet. Existing redactions kept.
