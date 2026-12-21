@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-20 · skills/: engines-and-settings release refresh and Splash 1.9.0 field lesson
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-20): llama.cpp **b13559** (`common/arg.cpp`, `common/arg.h`, `common/common.h`, `include/llama.h` and `tools/server/README.md` byte-identical to b13526; no flag or documented default changed), Ollama **v0.40.25** (Homebrew formula `ollama` and cask `ollama-app` now 0.40.25), and LM Studio **0.4.32** (build 3, 2026-12-19: model-provided GGUF sampling defaults, MLX `generation_config.json` sampling defaults on Mac, auto flash attention/load mode for llama.cpp, per-model oMLX RAM prompt-cache limits and RAM-only caching on Mac, LM Link fixes).
+  - Added 2026-12-20 field lesson on **Splash 1.9.0** (`incoai/tap/splash`, M3+ / macOS 26.4+): native safetensors + DFlash2 auto-pairing for Meta's Muse Glimmer 1.5 30B (images, inline video up to 64 MiB, 1M context), verified CLI defaults (`--kv-format int8`, `--max-concurrent-requests 4` up to 64, `--persistent-cache` off by default), and 128 GB Mac tuning note to A/B `--kv-format bf16` vs default `int8`.
+- Other skills and helper scripts were compared and have no content changes. No ranked list changed.
+
 ## 2026-12-19 · skills/: engines-and-settings release refresh and Muse Glimmer 1.5 field lesson
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
