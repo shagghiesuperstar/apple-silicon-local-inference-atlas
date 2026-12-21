@@ -2,6 +2,41 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-21 · weekly refresh
+
+Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API (stars, last push, archived flag, license, latest release, newest tag) for every GitHub repo in the lists and pool; Hugging Face API (`author=` filter, case-sensitive, newest 20, plus model counts) for every HF org/author in the lists and pool; X user lookup for all 56 listed X handles/accounts plus 9 newly seen accounts; X recent posts since 2026-12-14 for watch-list accounts (@jundotkim, @Prince_Canuma, @Darkolorin, @ddalcu, @rapidmlx, @elder_plinius, @benthecarman, @CerebralCoding_, @zach0028_, @ivanfioravanti, @anemll, @OrcaRouter, @pratikg, @vanchYe, @cguldogan, @_aug11_, @awnihannun) and three X searches (Apple Silicon/MLX engines and releases, uncensored/abliteration, quantization/MTP/DFlash). VERIFIED = existence, activity and bio/description re-fetched this run. Vendor and author speed/quality numbers stay vendor-run and were not re-measured.
+
+| List | File in latest/ | Entries | VERIFIED | UNVERIFIED | ARCHIVED | NOT FOUND |
+|---|---|---|---|---|---|---|
+| Category 1: inference engines, kernels, servers | [latest/inference-engines.md](latest/inference-engines.md) | 50 | 42 | 8 | 0 | 0 |
+| Category 2: uncensored / abliteration | [latest/uncensored-abliteration.md](latest/uncensored-abliteration.md) | 50 | 40 | 9 | 1 | 0 |
+| Category 3: model makers, quantizers, MLX community | [latest/model-engineering-quantizers.md](latest/model-engineering-quantizers.md) | 50 | 48 | 2 | 0 | 0 |
+| All rows, machine-readable | [latest/ecosystem.csv](latest/ecosystem.csv) | 150 | 130 | 19 | 1 | 0 |
+| Watch list | [latest/watch-list.md](latest/watch-list.md) | 34 X handles (+4), 19 GitHub repos (+6), 29 HF orgs (+6) | n/a | n/a | n/a | n/a |
+
+**Category 1: inference engines, kernels, servers**
+- New in: Sushi (beamivalice) (#33, VERIFIED), NeuralSplice (JoshuaSWarren) (#38, UNVERIFIED), Genie (GPUStack) (#39, VERIFIED).
+- Dropped out of top 50 (stay in pool): @haider1 (was #46, UNVERIFIED), @HessianFree (was #47, UNVERIFIED), @u1tra_instinct (was #49, UNVERIFIED).
+- Biggest rank changes (old -> new; shifts come from new inserts above them and from dropped rows below them): @twid (DaywardAI / SparkESP32) 37 -> 40, @MichaelGannotti 38 -> 41, exo 39 -> 42, Rapid-MLX server 40 -> 43, @hnshah 41 -> 44, @gerdelgado 42 -> 45.
+- Other: OXIL reached v0.2.1 (2026-12-20); Splash 1.9.1, oMLX v0.8.7, Rapid-MLX v1.2.3, TensorFold v1.4.7, MLX v0.33.0 recorded in row evidence. @iustintudor_'s PrismMLX (GitHub tudor-22/PrismMLX) and ANEMLL Forge were added to the pool only.
+
+**Category 2: uncensored / abliteration**
+- New in: spellbreak (HF org) (#12, VERIFIED), vanch007 (HF) (#43, VERIFIED), pastashrimps (HF) (#44, VERIFIED).
+- Dropped out of top 50 (stay in pool): eralbania2024 (was #44, UNVERIFIED), ArliAI (was #46, UNVERIFIED), Magnum (was #48, UNVERIFIED).
+- Biggest rank changes (old -> new; shifts come from new inserts above them and from dropped rows below them): bydlosoft 42 -> 45, peterclift 43 -> 46, OS-Software 45 -> 47, Jakevin 12 -> 13, hletrd 13 -> 14, dealignai 14 -> 15.
+- Other: Heretic (p-e-w/heretic) is still ARCHIVED on GitHub. Dropped rows were UNVERIFIED entries near the bottom (eralbania2024's only HF repo is unrelated; ArliAI's newest upload is 2026-04-30; Magnum has no link).
+
+**Category 3: model makers, quantizers, MLX community**
+- New in: LookAtMyQuant (ShinMegamiBoson) (#14, VERIFIED), Meta Muse (meta-models) (#15, VERIFIED), beamster (Sushi STQ quants) (#30, VERIFIED).
+- Dropped out of top 50 (stay in pool): @0xAIGOAT / LookAtMyQuant (was #18, UNVERIFIED), Recursive / Flint (was #37, UNVERIFIED), thelogicalgate (WSQ quants, Swift-Qwen4) (was #49, UNVERIFIED).
+- Biggest rank changes (old -> new; shifts come from new inserts above them and from dropped rows below them): pipenetwork 14 -> 16, harness-hub 15 -> 17, ISTA-DASLab 16 -> 18, @WescheNex1q 17 -> 19, ddalcu 29 -> 31, Jundot (oQ / oQh quants) 30 -> 32.
+- Other: LookAtMyQuant, recorded as NOT FOUND on 2026-12-10, was found this run as GitHub ShinMegamiBoson/lookatmyquant (MIT, 1.5k stars). The old @0xAIGOAT / LookAtMyQuant row (UNVERIFIED, no confirmed link to the project) left the top 50 and stays in the pool.
+
+**Other notable changes**
+- **Watch list:** 4 new X handles (@GPUStack_ai, @JoshuaSWarren, @shinboson, @pastashrimps), 6 GitHub repos, 6 HF orgs added. X @beamivalice NOT FOUND (Sushi lives at GitHub beamivalice/sushi). Splax (Splash fork announced by @rio_u0w0u): no code repo found, pool only as NOT FOUND.
+- **Pool:** 179 -> 193 candidates (14 new, first_seen 2026-12-21: 9 ranked new entries + PrismMLX, warpgrid, ANEMLL Forge, joshuaswarren HF, Splax); pool only grows. All existing rows kept; last_seen set to 2026-12-21 for every re-checked row.
+- Safety flags: Sushi license field is NOASSERTION; spellbreak NemoChonk build is safetensors with license "other" (mistral-5-ecosystem-open-weight-license). Uncensored picks remain opt-in.
+
 ## 2026-12-20 · skills/: engines-and-settings release refresh and Splash 1.9.0 field lesson
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
