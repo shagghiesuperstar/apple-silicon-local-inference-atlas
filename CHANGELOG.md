@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-22 · skills/: engines-and-settings release refresh (llama.cpp b13639, MLX v0.33.0, SGLang v1.0.1, uzu 0.7.16, Bionic 1.2.8) and Pirate Face pf 0.3.8–0.3.10
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-22): **llama.cpp b13639** (new `--prompt-hints [on|off]` / `LLAMA_ARG_PROMPT_HINTS`, default `on`; XDG `config.ini` migration to `${XDG_CONFIG_HOME:-~/.config}/llama/config.ini`; Llama Chat `ui.json` via `/storage/settings`; `llama service` socket `~/.llama/service.sock`), **MLX v0.33.0** (GitHub release published Dec 22: `MLX_ENABLE_INT8_QMM=1`, `MLX_COMPILE_RECOMPUTE=1`, Metal SDPA/conv1d/GEMM updates; no prebuilt wheels for macOS 14 / Python 3.10 / Ubuntu 22.04), **SGLang v1.0.1** (`SGLANG_USE_MLX` moved to `environ.py:1377`, MPS Unlimited-OCR v2 KV pool sizing/warmup), **uzu 0.7.16** (no release notes body; `storage/path.rs` 404 at tag 0.7.16, UNVERIFIED), **LM Studio** changelog Bionic 1.2.8 / 1.2.7 notes, and **vllm-metal** dev build check.
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): updated from pf 0.3.7 to **pf 0.3.10** (covering v0.3.8, v0.3.9, and v0.3.10, all uploaded Dec 22, 2026): `pf seed --budget` now announces every model to the account's seeding tracker (#479); new `pf seed --budget SIZE --build` and `--budget 0 --build` (#517, #527), `pf work --seed --budget SIZE` (#510), `pf work --status` / `--log-json` (#492, #518); seeding no longer pauses torrents beyond the first 5 (#515); breaking short flags (`--b`/`--bu`, `--s`); updated `spill` latest version (v0.9.3); updated upstream issue status (#467 closed Dec 22 with `packs[]` and `/api/torrents/v11-map`; new open issues/PRs #534/#535, #514, #461, #477; older issues rate-limited and marked UNVERIFIED).
+- [skills/README.md](skills/README.md): updated sync header and Pirate Face Part summary for pf 0.3.10 and the Dec 22 engine checks.
+
 ## 2026-12-21 · skills/: engines-and-settings release refresh (oMLX v0.8.8, llama.cpp b13584, mlx-vlm v0.8.6, NeuralSplice v1.1.0, Splash 1.9.1) and Pirate Face pf 0.3.7
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
