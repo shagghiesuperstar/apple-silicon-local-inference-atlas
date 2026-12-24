@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-23 · skills/: engines-and-settings release refresh (oMLX v0.8.9, llama.cpp b13676, vllm-metal dev, macOS Tahoe 26.7.5) and Pirate Face pf 0.3.11–0.3.18
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-23): **oMLX v0.8.9** (new engine-wide `splash_exact_cached_states` and per-model `additional_aliases`, batched DFlash for Muse Glimmer 1.5, Prefill Accelerator V2 layer streaming, Splash `logit_bias`/`no_repeat_ngram_size`/`xtc_probability` HTTP 400 + Flint MLX + `X-oMLX-Cache: off`, M5 kernel warning, one-time SSD cache recompute on upgrade, Web UI Save-to-apply, `--model-dir`, NAT cluster helper pairing, Jina Embeddings v5/v5.1, D3.1 decision models, Responses API `additional_tools`; no new security advisories), **llama.cpp b13676** (`common/arg.cpp`, `common/arg.h`, and `tools/server/README.md` byte-identical vs `b13639`), **vllm-metal** dev build `v0.35.0.dev20261223190713`, and **macOS Tahoe 26.7.5** (`boringssl` CVE-2026-114015 only; no Metal/GPU inference changes).
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): updated from pf 0.3.10 to **pf 0.3.18** (covering v0.3.11–v0.3.18, Dec 22–23, 2026): `--hashing-threads`/`--connections` on `--build`, `pf work` >3 MB `.torrent` rejection, standalone `pf seed --build` with auto-naming, `pf seed --budget SIZE --client qbittorrent` (qBittorrent 4.5+), incompatible-flag errors on `--build`/`--budget`, lower RAM + macOS RAM fix (#555, #559) and automatic download resume on restart (#553), 4-way concurrent `--budget` downloads + 3-row status footer (#551, #563), Model Packing Standard v1.1 skipped-file rule restored (#570), and key-like file warning unless `--include-key-files` (#573); pinned install and checklist updated to `0.3.18`, `spill` v0.9.3 release date updated to Dec 22, 2026.
+- [skills/README.md](skills/README.md): updated sync summary and Pirate Face row to pf 0.3.18, oMLX 0.8.9, and llama.cpp b13676.
+
 ## 2026-12-22 · skills/: engines-and-settings release refresh (llama.cpp b13639, MLX v0.33.0, SGLang v1.0.1, uzu 0.7.16, Bionic 1.2.8) and Pirate Face pf 0.3.8–0.3.10
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
