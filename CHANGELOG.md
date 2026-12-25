@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-24 · skills/: engines-and-settings release refresh (llama.cpp b13706, Ollama v0.40.26, Bionic 1.2.9, vllm-metal dev) and Pirate Face pf 0.3.19–0.3.20
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-24): **llama.cpp b13706** (`common/arg.cpp` and `common/arg.h` byte-identical vs `b13676`/`b13639`; `b13699` #34451 added embeddings span-pooling API `pool_groups`/`pool_unit` in `tools/server/README.md`; Homebrew formula `llama.cpp` tracks `1.2.0` at tag `v1.2.0`), **Ollama v0.40.26** (`envconfig/config.go` unchanged vs `v0.40.25`; native agent runtime #20443 with `--permission-mode` `ask|auto|full`, `ollama run -x` JSON chat save/load #20819, Responses API item buffering #20733, blank tool args #20595, Muse Glimmer parser fixes #20728/#20855, macOS installer launch path fix #16640; Homebrew formula/cask still `0.40.25`), **LM Studio** changelog **Bionic 1.2.9** (Dec 24), **vllm-metal** dev build `v0.35.0.dev20261224081219` (CI-only #1691), and macOS security check (no new releases in the past 24 hours).
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): updated from pf 0.3.18 to **pf 0.3.20** (covering v0.3.19–v0.3.20, Dec 23–24, 2026): Xet-first `pf work` file reads via `hf_xet` 1.7+ with plain HTTP fallback and `--connections` 1–8 (#566), Smart Seeding no-progress model parking (#477) and first-plan retry (#586), per-process torrent staging dirs with leftover cleanup (#511), `pf seed` no-args example commands (#590), oversized-job pre-hash check in `pf work` (#593), paginated HF file list past 10,000 entries in `pf submit` (#594), and same-size multi-piece file counting (#595); pinned install and checklist updated to `0.3.20`, and qBittorrent `release-5.3.2` (Homebrew cask still `5.2.3`) noted in sources.
+- [skills/README.md](skills/README.md): updated sync summary and Pirate Face row to pf 0.3.20, llama.cpp b13706, and Ollama v0.40.26.
+
 ## 2026-12-23 · skills/: engines-and-settings release refresh (oMLX v0.8.9, llama.cpp b13676, vllm-metal dev, macOS Tahoe 26.7.5) and Pirate Face pf 0.3.11–0.3.18
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
