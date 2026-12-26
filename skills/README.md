@@ -1,6 +1,6 @@
 # skills/: full reference Parts for the Local Inference Optimizer Grok Bot template
 
-These are the full reference Parts the Grok Bot template fetches at runtime (with `curl`, from the raw URLs under `main/skills/`). Last verified 2026-12-10; skills synced from the live bot on 2026-12-14 (Pirate Face pf 0.3.1; pf 0.3.3 on 2026-12-15; pf 0.3.6 on 2026-12-18; pf 0.3.7 on 2026-12-21; pf 0.3.10 on 2026-12-22; pf 0.3.18 on 2026-12-23; pf 0.3.20 on 2026-12-24; oMLX 0.8.9, llama.cpp b13706, Ollama v0.40.26, MLX 0.33.0, SGLang 1.0.1, uzu 0.7.16, MTPLX 3.1.0).
+These are the full reference Parts the Grok Bot template fetches at runtime (with `curl`, from the raw URLs under `main/skills/`). Last verified 2026-12-10; skills synced from the live bot on 2026-12-14 (Pirate Face pf 0.3.1; pf 0.3.3 on 2026-12-15; pf 0.3.6 on 2026-12-18; pf 0.3.7 on 2026-12-21; pf 0.3.10 on 2026-12-22; pf 0.3.18 on 2026-12-23; pf 0.3.20 on 2026-12-24; engines refreshed 2026-12-25: Splash 1.9.2, oMLX 0.8.9, llama.cpp b13714, Ollama v0.40.26, MLX 0.33.0, SGLang 1.0.1, uzu 0.7.16, MTPLX 3.1.0).
 
 The template's four inline skills (getting-started, safety, setup, run) keep only the rules, gates and config-file maps. Long text, code, FAQs and examples live here. If a fetch fails, the bot uses its inline rules and says the reference was unavailable.
 

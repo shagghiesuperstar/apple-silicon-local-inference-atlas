@@ -2,6 +2,11 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-25 · skills/: engines-and-settings release refresh (Splash 1.9.2, llama.cpp b13714, DwarfStar c2337bdf2e, vllm-metal dev, Ollama cask 0.40.26)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-25): **Splash 1.9.2** (added `Field lesson (2026-12-25): Splash 1.9.2`; Homebrew formula/cask `1.9.2`; changed `--activations` default to `auto` for every model except Inkling-2, including Qwen4 and Muse Glimmer — pass `--activations bf16` for BF16 parity; affine-quantized MLX vision towers, full-context SSD cache for Muse and Inkling-2-Mini, tensors >2 GiB, oQh v2 beyond Qwen4, HTTPS fallback for slow Xet downloads up to 50 GB, Responses API `tool_search`, and breaking/upgrade notes on cold caches, `splash-replies`, `timings.prompt_n`, and Status schema v9), **llama.cpp b13714** (`common/arg.cpp` and `common/arg.h` byte-identical vs `b13706`; `b13707` #35240 added video reading in `/v1/systemone`, `b13711` kept `gemma4` per-layer input embeddings contiguous for multi-device split), **DwarfStar** `antirez/ds4` main `c2337bdf2e` (`README.md` byte-identical vs `dd23541`; 8 commits including V4.1 vision attention Metal tiling, live continuation image reuse, Responses tool-arg streaming/keepalive, HTTP upload timeout recovery, and `ds4-agent` compaction thinking exclusion), **vllm-metal** dev build `v0.35.0.dev20261225155126` (#1710 LongRoPE factors by `max_model_len`), **Ollama** Homebrew cask `ollama-app` updated `0.40.25` -> `0.40.26` (formula still `0.40.25`), and macOS security check (no new releases in the past 24 hours).
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-25 (Splash 1.9.2, llama.cpp b13714).
 ## 2026-12-24 · skills/: engines-and-settings release refresh (llama.cpp b13706, Ollama v0.40.26, Bionic 1.2.9, vllm-metal dev) and Pirate Face pf 0.3.19–0.3.20
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
