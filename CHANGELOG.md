@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-26 · skills/: engines-and-settings release refresh (MTPLX 3.2.0, DwarfStar 3386db4074, llama.cpp b13723) and Pirate Face pf 0.3.21–0.4.1
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-26): **llama.cpp b13723** (`common/arg.cpp` and `common/arg.h` identical vs `b13714`; OpenCL/SYCL/Vulkan fixes + Granite residual scale skip), **MTPLX v3.2.0** (`mtplx/config.py` identical vs `v3.1.0`), **DwarfStar** `antirez/ds4` main `3386db4074`, vllm-metal dev builds (MPS docs, #1726 structured outputs on MPS), oMLX `main` activity, and macOS security check (no new releases in the past day).
+  - Added `Field lesson (2026-12-26): MTPLX 3.2.0 & DwarfStar ds4 3386db4074`: MTPLX 3.2.0 adds Mistral 5 Nano and new CLI flags; ds4 adds calibrated 2-bit trellis experts (rebuild `ds4` before loading them) and Mistral 5 Nano/Flash support, plus a secret-hygiene warning that the `ds4-agent` chat log stores the first line of each shell command in plain text.
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): pf **0.3.21–0.4.1** — CLI pin/version line (v0.4.1 hashes, Model Packing Standard v1.2), four new rows in the recent-changes table (0.3.21 commit-pinned torrents and infohash change, `--name` only with `--direct`; 0.3.22 `PF_NO_DHT`/`--no-dht` also disables PEX; 0.4.0 Packing Standard v1.2 and Smart Seeding per-file torrents/resume data/safety hardening; 0.4.1 compact heartbeat fixing HTTP 413), privacy step 7 updated for PEX, and a Dec 26 re-check source line.
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-26 (pf 0.4.1, llama.cpp b13723, MTPLX 3.2.0).
 ## 2026-12-25 · skills/: engines-and-settings release refresh (Splash 1.9.2, llama.cpp b13714, DwarfStar c2337bdf2e, vllm-metal dev, Ollama cask 0.40.26)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
