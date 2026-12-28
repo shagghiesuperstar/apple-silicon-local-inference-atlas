@@ -2,6 +2,13 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-27 · skills/: engines-and-settings release refresh (oMLX v0.8.10.dev1 + Homebrew cask collision, llama.cpp b13735 `--act-type bf16`, DwarfStar f2593ef876)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-27): **llama.cpp b13735** (`b13733` opt-in `--act-type bf16`), oMLX dev prerelease `v0.8.10.dev1` (stable stays v0.8.9), Ollama Homebrew formula now 0.40.26, vllm-metal dev `v0.36.0.dev20261227223407`, DwarfStar `antirez/ds4` main `f2593ef876`, and macOS security check (no new releases in the past 24h).
+  - oMLX install line now notes to always qualify tap commands (`jundot/omlx/omlx`) because `homebrew/cask` now ships an `omlx` cask (#7088).
+  - Added `Field lesson (2026-12-27)`: oMLX `v0.8.10.dev1` settings deltas and cask collision, llama.cpp `--act-type` / `LLAMA_ARG_ACT_TYPE` and top-k-from-logits sampling, ds4 loop escaping on by default (`--no-loop-escaping`), image bytes in `/save`, Mistral 5 Metal speedup.
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-27.
 ## 2026-12-26 · skills/: engines-and-settings release refresh (MTPLX 3.2.0, DwarfStar 3386db4074, llama.cpp b13723) and Pirate Face pf 0.3.21–0.4.1
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
