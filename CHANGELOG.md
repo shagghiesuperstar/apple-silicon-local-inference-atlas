@@ -2,6 +2,41 @@
 
 Weekly round-up of the three ranked lists. Newest first. Method: [METHOD.md](METHOD.md).
 
+## 2026-12-28 · weekly refresh
+
+Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API (stars, last push, archived flag, license, latest release, newest tag) for every GitHub repo in the lists and pool, plus new candidates; Hugging Face API (`author=` filter, case-sensitive, newest 20, plus model counts) for every HF org/author in the lists and pool; website HTTP checks for every linked site; X user lookup for all 62 listed X handles/accounts plus newly seen accounts; X recent posts since 2026-12-21 for all 38 watch-list handles (retweets excluded) and three X searches (Apple Silicon/MLX engine releases, uncensored/abliteration on Mac/MLX, MLX quantization). VERIFIED = existence, activity and bio/description re-fetched this run. Vendor and author speed/quality numbers stay vendor-run and were not re-measured. For high-volume watch-list handles, older pages back to 2026-12-21 were cut off by X rate limits (HTTP 429).
+
+| List | File in latest/ | Entries | VERIFIED | UNVERIFIED | ARCHIVED | NOT FOUND |
+|---|---|---|---|---|---|---|
+| Category 1: inference engines, kernels, servers | [latest/inference-engines.md](latest/inference-engines.md) | 50 | 44 | 6 | 0 | 0 |
+| Category 2: uncensored / abliteration | [latest/uncensored-abliteration.md](latest/uncensored-abliteration.md) | 50 | 41 | 8 | 1 | 0 |
+| Category 3: model makers, quantizers, MLX community | [latest/model-engineering-quantizers.md](latest/model-engineering-quantizers.md) | 50 | 49 | 1 | 0 | 0 |
+| All rows, machine-readable | [latest/ecosystem.csv](latest/ecosystem.csv) | 150 | 134 | 15 | 1 | 0 |
+| Watch list | [latest/watch-list.md](latest/watch-list.md) | 38 X handles (+3), 25 GitHub repos (+6), 29 HF orgs, PyPI mlx-optiq (+1) | n/a | n/a | n/a | n/a |
+
+**Category 1: inference engines, kernels, servers**
+- New in: DwarfStar (ds4, antirez) (#23, VERIFIED), Inferrax (erfanzar) (#35, VERIFIED), vllm-metal (vLLM on Apple Silicon) (#42, VERIFIED), Konyok (oy-ai) (#43, UNVERIFIED; speed claim is vendor-only).
+- Dropped out of top 50 (stay in pool): @twid (DaywardAI / SparkESP32) (was #40, UNVERIFIED), @hnshah (was #44, UNVERIFIED), @TeksEdge (was #47, UNVERIFIED), @bleysg (was #48, UNVERIFIED).
+- Biggest rank changes (old -> new; shifts come from new inserts above them and from dropped rows below them): @MichaelGannotti 41 -> 44, exo 42 -> 45, Rapid-MLX server 43 -> 46, oxil (@zach0028_) 34 -> 36, Qwegn (@bangkokru) 35 -> 37, nanoattention (@rachpradhan) 36 -> 38.
+- Other: @StijnSmits (qwen4-mlx-ring) (#17) changed VERIFIED -> UNVERIFIED: GitHub s-smits/qwen4-mlx-ring now redirects to s-smits/qwen4-blood-ring, whose README describes a pure-Blood + Metal 4 runtime with no MLX in the serving path. Pool only (not ranked): Refract (CerebralCoding/refract), HorizonKV / HKV (ashhart/HKV), Quench (DeeStiz/quench), MOCA (actual-computer/MOCA), SandRunes (KyaniteLabs/SandRunes), Oktin (oktin-labs/oktin, UNVERIFIED: README says its Metal backend is awaiting an Apple Silicon receipt). Release updates recorded in row evidence include oMLX v0.8.10.dev1, Splash 1.9.3, uzu 0.7.18, TensorFold v1.5.0, MTPLX v3.2.0, OXIL v0.3.7, Rapid-MLX v1.2.4, Genie v0.10.0.
+
+**Category 2: uncensored / abliteration**
+- New in: joshuaswarren (HF) (#46, VERIFIED; in the pool since 2026-12-21).
+- Dropped out of top 50 (stay in pool): @nucleusimplode (was #31, UNVERIFIED).
+- Biggest rank changes (old -> new): @JohnShepherd00 32 -> 31, @dubidubabap 33 -> 32, @HuggingModels 34 -> 33, @parves075 35 -> 34, heretic-org 36 -> 35, p-e-w (HF) 37 -> 36 (all one place up after the #31 drop); bydlosoft 45 -> 44, peterclift 46 -> 45.
+- Other: Heretic (p-e-w/heretic) is still ARCHIVED on GitHub. New this week from listed publishers: OBLITERATUS Ling-3.3-flash and GLM-5.4 OBLITERATED, spellbreak NemoChonk-Flash-422B-A24B-uncensored, orcarouter Hy4.1-flash and GLM-5.4 abliterated, pastashrimps DeepSeek-V4.1-Flash-1214 abliterated MLX oQ2.5h. Uncensored picks remain opt-in.
+
+**Category 3: model makers, quantizers, MLX community**
+- New in: OptiQ (mlx-optiq) (#32, VERIFIED): MLX-native mixed-precision quantizer, PyPI mlx-optiq 0.9.4 (2026-12-27); OptiQ quants published on mlx-community.
+- Dropped out of top 50 (stay in pool): @WescheNex1q (was #19, UNVERIFIED).
+- Biggest rank changes (old -> new): Moonshot / Kimi 20 -> 19, Cohere 21 -> 20, Meta Llama 22 -> 21, OpenAI gpt-oss 23 -> 22, Tencent 24 -> 23, SenseNova 25 -> 24 (one place up after the #19 drop).
+- Other: inclusionAI released Agent-Venus-35BA3B and Agent-Venus-125BA6B (2026-12-22), now widely converted to MLX by listed quantizers.
+
+**Other notable changes**
+- **Watch list:** 3 new X handles (@ashxhart, @antirez, @eraznafre), 6 GitHub repos and PyPI mlx-optiq added. X @beamivalice (Sushi) still NOT FOUND.
+- **Pool:** 193 -> 204 candidates (11 new, first_seen 2026-12-28: 5 new ranked entries + Refract, HorizonKV / HKV, Quench, MOCA, Oktin, SandRunes); pool only grows. All existing rows kept; last_seen set to 2026-12-28 for every row.
+- Safety flags: Sushi license field is still NOASSERTION; OptiQ site links no public source repo. Uncensored picks remain opt-in.
+
 ## 2026-12-27 · skills/: engines-and-settings release refresh (oMLX v0.8.10.dev1 + Homebrew cask collision, llama.cpp b13735 `--act-type bf16`, DwarfStar f2593ef876)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
