@@ -37,6 +37,14 @@ Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API 
 - **Pool:** 193 -> 204 candidates (11 new, first_seen 2026-12-28: 5 new ranked entries + Refract, HorizonKV / HKV, Quench, MOCA, Oktin, SandRunes); pool only grows. All existing rows kept; last_seen set to 2026-12-28 for every row.
 - Safety flags: Sushi license field is still NOASSERTION; OptiQ site links no public source repo. Uncensored picks remain opt-in.
 
+## 2026-12-28 · skills/: engines-and-settings release refresh (llama.cpp b13773, Splash 1.9.3, vllm-metal v0.36.0, mlx-serve prerelease v27.1.1-pre-release.1, uzu 0.7.19) and Pirate Face qBittorrent cask 5.3.2
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-28): **llama.cpp b13773**, **Splash 1.9.3**, **vllm-metal v0.36.0** stable (tracks vLLM 0.36.0, drops vLLM 0.35.0 compatibility), mlx-serve prerelease `v27.1.1-pre-release.1` (stable stays v26.12.6), **uzu 0.7.19**, and macOS security check (no new releases in the past 24h). Engine table rows for llama.cpp, vllm-metal, mlx-serve and uzu updated to match.
+  - Added `Field lesson (2026-12-28)`: llama.cpp `--moe-cache-host-mib` host RAM tier (b13758), foreground `llama serve` (b13759), MiniCPM-o 5.5 support (b13762); Splash 1.9.3; vllm-metal v0.36.0; mlx-serve prerelease changes; uzu 0.7.17–0.7.19.
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): Homebrew cask `qbittorrent` is now **5.3.2** (default client line and client table updated), plus a Dec 28 re-check source line: 5.3.2 moves Web UI settings from `Preferences/WebUI/*` to `WebUI/*`, and whether `scripts/qbt_webui_prefs.py` keys migrate on a fresh install is UNVERIFIED on a Mac.
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-28.
+
 ## 2026-12-27 · skills/: engines-and-settings release refresh (oMLX v0.8.10.dev1 + Homebrew cask collision, llama.cpp b13735 `--act-type bf16`, DwarfStar f2593ef876)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
