@@ -37,6 +37,13 @@ Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API 
 - **Pool:** 193 -> 204 candidates (11 new, first_seen 2026-12-28: 5 new ranked entries + Refract, HorizonKV / HKV, Quench, MOCA, Oktin, SandRunes); pool only grows. All existing rows kept; last_seen set to 2026-12-28 for every row.
 - Safety flags: Sushi license field is still NOASSERTION; OptiQ site links no public source repo. Uncensored picks remain opt-in.
 
+## 2026-12-29 · skills/: engines-and-settings release refresh (llama.cpp b13808, vllm-metal v0.36.0.post1, MTPLX v3.2.1, DwarfStar c9f4f1ed43)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-29): **llama.cpp b13808**, **vllm-metal v0.36.0.post1** stable (restores vLLM-Omni server startup on the PyTorch MPS backend), **MTPLX v3.2.1** (repair release; `mtplx/config.py` identical to v3.2.0), DwarfStar `antirez/ds4` main **c9f4f1ed43**, and macOS security check (no new releases in the past 24h). Engine table rows for llama.cpp, vllm-metal and MTPLX updated to match.
+  - Added `Field lesson (2026-12-29)`: llama.cpp disk prompt-cache files now mode 0600 via `mkstemp` (b13808), `--swa-full` slot restore keeps SWA cells (b13791), K-shift RoPE fix (b13789), Metal fusion fix (b13804), preset docs use `load-mode = mmap`; MTPLX 3.2.1 fixes; vllm-metal post1; DwarfStar min-p 0.005 default on Nano/Flash, `ds4-agent --api` remote Chat Completions mode (with its data-sharing warning) and identical-tool-round loop escape.
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-29.
+
 ## 2026-12-28 · skills/: engines-and-settings release refresh (llama.cpp b13773, Splash 1.9.3, vllm-metal v0.36.0, mlx-serve prerelease v27.1.1-pre-release.1, uzu 0.7.19) and Pirate Face qBittorrent cask 5.3.2
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
