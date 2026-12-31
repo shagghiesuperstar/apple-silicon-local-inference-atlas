@@ -37,6 +37,13 @@ Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API 
 - **Pool:** 193 -> 204 candidates (11 new, first_seen 2026-12-28: 5 new ranked entries + Refract, HorizonKV / HKV, Quench, MOCA, Oktin, SandRunes); pool only grows. All existing rows kept; last_seen set to 2026-12-28 for every row.
 - Safety flags: Sushi license field is still NOASSERTION; OptiQ site links no public source repo. Uncensored picks remain opt-in.
 
+## 2026-12-30 · skills/: engines-and-settings release refresh (oMLX v0.8.10.dev2, llama.cpp b13843, vllm-metal dev v0.36.0.dev20261230213717, DwarfStar 18495dccf9)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-30): oMLX dev prerelease **v0.8.10.dev2** (stable still 0.8.9), **llama.cpp b13843**, vllm-metal stable still v0.36.0.post1 (drops vLLM 0.35.0 compatibility; newest dev **v0.36.0.dev20261230213717**), DwarfStar `antirez/ds4` main **18495dccf9**, and macOS security check (no new releases in the past 24h). llama.cpp engine table row updated to b13843.
+  - Added `Field lesson (2026-12-30)`: oMLX v0.8.10.dev2 config deltas (engine-wide `cache.cache_compression`, per-model `max_concurrent_requests` and embedding prompt keys, DFlash no longer conflicts with LoRA adapters, SSD cache recompute on upgrade, stronger `presence_penalty`); llama.cpp `draft-dfly` spec type for HY4 Flash, Metal fa-vec tunings for M6 / M5 Ultra, dflash reserve-buffer fix, Anthropic `/v1/messages` streaming fix, `--moe-cache-fit` mmap note; vllm-metal dev image/video defaults for Qwen3.5/3.6 block-FP8 and `_metal_auto_pool` KV offload; DwarfStar Mistral 5 image sizing fix; Ollama v0.41.0 release candidates noted (stable still v0.40.26).
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-30.
+
 ## 2026-12-29 · skills/: engines-and-settings release refresh (llama.cpp b13808, vllm-metal v0.36.0.post1, MTPLX v3.2.1, DwarfStar c9f4f1ed43)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
