@@ -37,6 +37,14 @@ Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API 
 - **Pool:** 193 -> 204 candidates (11 new, first_seen 2026-12-28: 5 new ranked entries + Refract, HorizonKV / HKV, Quench, MOCA, Oktin, SandRunes); pool only grows. All existing rows kept; last_seen set to 2026-12-28 for every row.
 - Safety flags: Sushi license field is still NOASSERTION; OptiQ site links no public source repo. Uncensored picks remain opt-in.
 
+## 2026-12-31 · skills/: engines-and-settings refresh (TensorFold v1.5.1 Hy4-flash on Metal, llama.cpp v1.3.0 / b13876, vllm-metal dev v0.36.0.dev20261231072511)
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2026-12-31): **llama.cpp b13876** with stable versioned release **v1.3.0** (same commit as nightly b13865; Homebrew still 1.2.0), vllm-metal stable still v0.36.0.post1 (newest dev **v0.36.0.dev20261231072511**); others unchanged; no new macOS security releases. llama.cpp engine table row updated to b13876 / v1.3.0.
+  - Added `Field lesson (2026-12-31)`: TensorFold v1.5.1 routes Hy4-flash to Metal (context range, Engram memory split, residency-set 70% limit, docs vs source for `--prompt-cache-gib`).
+  - Added `Field lesson (2026-12-31 refresh)`: llama.cpp v1.3.0 notes, DFly2 now allowed with a quantized KV cache and an mmproj (#36345), Metal MUL_MAT alignment and F32 accumulator for BF16 flash attention, HY4 Flash rotated-key fix; vllm-metal dev native Qwen3.5/3.8 MTP on hybrid GDN targets, KV-offload read mode and disk-cap fixes, Qwen3.5/3.6 block-FP8 image/video defaults.
+- [skills/README.md](skills/README.md): updated sync summary to 2026-12-31.
+
 ## 2026-12-30 · skills/: engines-and-settings release refresh (oMLX v0.8.10.dev2, llama.cpp b13843, vllm-metal dev v0.36.0.dev20261230213717, DwarfStar 18495dccf9)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
