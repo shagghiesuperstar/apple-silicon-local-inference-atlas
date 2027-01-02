@@ -37,6 +37,15 @@ Weekly refresh per [METHOD.md](METHOD.md). Sources fetched this run: GitHub API 
 - **Pool:** 193 -> 204 candidates (11 new, first_seen 2026-12-28: 5 new ranked entries + Refract, HorizonKV / HKV, Quench, MOCA, Oktin, SandRunes); pool only grows. All existing rows kept; last_seen set to 2026-12-28 for every row.
 - Safety flags: Sushi license field is still NOASSERTION; OptiQ site links no public source repo. Uncensored picks remain opt-in.
 
+## 2027-01-01 · skills/: engines-and-settings refresh (oMLX v0.8.10rc1, mlx-serve v27.1.1, llama.cpp b13895, uzu 0.7.20) and Pirate Face spill v0.9.4
+
+- [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
+  - Refreshed engine release checks (2027-01-01): oMLX stable still v0.8.9 (GitHub latest is release candidate **v0.8.10rc1**), **mlx-serve v27.1.1** stable, **llama.cpp b13895** (stable still v1.3.0), **uzu 0.7.20**, vllm-metal dev **v0.36.0.dev20270101030533**, Ollama tags v0.41.0-rc2/rc3 without releases; others unchanged; no new macOS security releases. llama.cpp, mlx-serve and uzu engine table rows updated.
+  - mlx-serve install note: stable v27.1.1 (and v27.1.1-pre-release.1) default `--host` to 127.0.0.1; through v26.12.6 it bound 0.0.0.0. Still pass `--host 127.0.0.1` unless LAN access is wanted.
+  - Added `Field lesson (2027-01-01 refresh)`: oMLX v0.8.10rc1 upgrade notes (negative temperature refused, one-time prompt recompute, Homebrew `omlx` now means the app), mlx-serve v27.1.1 size-unit and Splash limits, llama.cpp `add_generation_prompt` false now passed to Jinja (#36520) and character-based Jinja string ops (#36396), uzu 0.7.20 Metal MoE kernel changes.
+- [skills/local-inference-pirateface.md](skills/local-inference-pirateface.md): spill row updated to **v0.9.4** (new `upload_slots`, per-torrent `sequential` and `prioritize_first_last`); added the Jan 1, 2027 re-check to Sources (pf still 0.4.1, qBittorrent 5.3.2, Transmission 4.1.5).
+- [skills/README.md](skills/README.md): updated sync summary to 2027-01-01.
+
 ## 2026-12-31 · skills/: engines-and-settings refresh (TensorFold v1.5.1 Hy4-flash on Metal, llama.cpp v1.3.0 / b13876, vllm-metal dev v0.36.0.dev20261231072511)
 
 - [skills/local-inference-engines-and-settings.md](skills/local-inference-engines-and-settings.md) and the engines-and-settings Part in [skills/local-inference-setup.md](skills/local-inference-setup.md):
